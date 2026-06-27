@@ -1,0 +1,303 @@
+<div class="container-fluid animate-fade-in">
+  
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Gestion Globale des Portfolios</h1>
+      <p class="page-subtitle">Supervisez et administrez les publications des apprenants.</p>
+    </div>
+    <div class="header-actions">
+      <button class="pm-btn pm-btn--ghost" (click)="loadPortfolios(); loadStats()" title="Actualiser">
+        <i class="bi bi-arrow-repeat"></i> Actualiser
+      </button>
+      <a class="pm-btn pm-btn--primary" routerLink="/portfolio/create">
+        <i class="bi bi-plus-lg"></i> Créer Manuel
+      </a>
+    </div>
+  </header>
+
+  <!-- Error Alert -->
+  <div class="notification-area" *ngIf="error">
+    <div class="alert alert--error animate-slide-up">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--primary"><i class="bi bi-collection-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-val">{{ statsLoading ? '—' : totalCount }}</span>
+        <span class="stat-label">Total Entrées</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--success"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-val">{{ statsLoading ? '—' : activeCount }}</span>
+        <span class="stat-label">Actifs</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--indigo"><i class="bi bi-globe2"></i></div>
+      <div class="stat-info">
+        <span class="stat-val">{{ statsLoading ? '—' : publicCount }}</span>
+        <span class="stat-label">Publics</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--warning"><i class="bi bi-star-fill"></i></div>
+      <div class="stat-info">
+        <span class="stat-val">{{ statsLoading ? '—' : featuredCount }}</span>
+        <span class="stat-label">Favoris</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout Split -->
+  <div class="pm-layout">
+    
+    <!-- Table Content Area -->
+    <div class="pm-main-content">
+      
+      <!-- Toolbar -->
+      <div class="pm-toolbar">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Titre, nom, cours, ID..."
+                 [(ngModel)]="searchTerm" (ngModelChange)="filterPortfolios()" />
+          <i *ngIf="searchTerm" class="bi bi-x clear-btn" style="cursor: pointer" (click)="searchTerm = ''; filterPortfolios()"></i>
+        </div>
+        
+        <div class="filter-group">
+          <select [(ngModel)]="statusFilter" (change)="filterPortfolios()">
+            <option value="ALL">Tous Statuts</option>
+            <option value="VALID">Valides</option>
+            <option value="REVOKED">Révoqués</option>
+            <option value="EXPIRED">Expirés</option>
+          </select>
+          <select [(ngModel)]="visibilityFilter" (change)="filterPortfolios()">
+            <option value="ALL">Visibilité</option>
+            <option value="PUBLIC">Public</option>
+            <option value="PRIVATE">Privé</option>
+          </select>
+          <select [(ngModel)]="archivedFilter" (change)="filterPortfolios()">
+            <option value="ALL">Tous les états</option>
+            <option value="ACTIVE">Actifs uniquement</option>
+            <option value="ARCHIVED">Archivés uniquement</option>
+          </select>
+          <button *ngIf="hasActiveFilters" class="pm-btn pm-btn--ghost" (click)="clearFilters()">
+            <i class="bi bi-funnel-fill"></i> Effacer
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="pm-table-wrapper">
+        <table class="pm-table">
+          <thead>
+            <tr>
+              <th (click)="setSort('learnerId')" style="cursor:pointer">
+                Apprenant <i class="bi {{ sortIcon('learnerId') }}"></i>
+              </th>
+              <th (click)="setSort('certificateTitle')" style="cursor:pointer">
+                Certification <i class="bi {{ sortIcon('certificateTitle') }}"></i>
+              </th>
+              <th>Compétences</th>
+              <th>Visibilité/Statut</th>
+              <th (click)="setSort('publicViewCount')" style="cursor:pointer">
+                Vues <i class="bi {{ sortIcon('publicViewCount') }}"></i>
+              </th>
+              <th (click)="setSort('issueDate')" style="cursor:pointer">
+                Émis Le <i class="bi {{ sortIcon('issueDate') }}"></i>
+              </th>
+              <th>Note/Avis</th>
+              <th class="action-cell">Gérer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="7">
+                <div class="loading-overlay">
+                  <div class="premium-spinner"></div>
+                  <p>Chargement du registre...</p>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="!loading && filteredPortfolios.length === 0">
+              <td colspan="7">
+                <div class="empty-table-state">
+                  <i class="bi bi-inbox-fill empty-icon"></i>
+                  <h4>Aucun résultat</h4>
+                  <p>Aucun portfolio ne correspond à vos filtres actuels.</p>
+                </div>
+              </td>
+            </tr>
+            
+            <tr *ngFor="let p of filteredPortfolios" 
+                [class.active-row]="selectedPortfolio?.id === p.id"
+                (click)="openDetail(p)">
+              
+              <td class="user-cell">
+                <span class="user-name">{{ p.learnerName || 'Learner #' + p.learnerId }}</span>
+                <span class="user-id">#{{ p.learnerId }}</span>
+              </td>
+              
+              <td class="cert-cell">
+                <span class="cert-title">
+                  <i class="bi bi-patch-check-fill text-primary" *ngIf="p.certificateStatus === 'VALID'"></i>
+                  <i class="bi bi-star-fill text-warning" *ngIf="p.featured"></i>
+                  {{ p.certificateTitle }}
+                </span>
+                <span class="course-title">{{ p.courseTitle }}</span>
+              </td>
+              
+              <td class="skills-cell">
+                <span class="skill-tag" *ngFor="let s of (p.skills ? p.skills.split(',') : []) | slice:0:3">{{ s.trim() }}</span>
+                <span class="skill-tag" *ngIf="p.skills && p.skills.split(',').length > 3">...</span>
+                <span *ngIf="!p.skills" class="text-muted" style="font-size: 0.8rem">—</span>
+              </td>
+
+              <td>
+                <div style="display:flex; flex-direction:column; gap:0.4rem; align-items:flex-start">
+                  <span class="status-badge" [ngClass]="p.visibility === 'PUBLIC' ? 'status-badge--public' : 'status-badge--private'">
+                    <i class="bi" [ngClass]="p.visibility === 'PUBLIC' ? 'bi-globe2' : 'bi-lock-fill'"></i> {{ p.visibility }}
+                  </span>
+                  <span class="status-badge" *ngIf="p.archived" class="status-badge status-badge--archived">
+                    <i class="bi bi-archive-fill"></i> ARCHIVÉ
+                  </span>
+                </div>
+              </td>
+              
+              <td>
+                <span style="font-weight:700; color:#475569" *ngIf="p.publicViewCount !== undefined"><i class="bi bi-eye"></i> {{ p.publicViewCount }}</span>
+                <span *ngIf="p.publicViewCount === undefined" style="color:#cbd5e1">—</span>
+              </td>
+              
+              <td>
+                <span style="font-weight:600; color:#64748b; font-size:0.85rem">{{ p.issueDate | date:'dd/MM/yyyy' }}</span>
+              </td>
+              
+              <td>
+                <div class="list-stars" *ngIf="p.learnerRating">
+                  <i class="bi bi-star-fill text-warning" *ngFor="let s of [1,2,3,4,5].slice(0, p.learnerRating)"></i>
+                  <span class="ms-1 small fw-bold">{{ p.learnerRating }}/5</span>
+                </div>
+                <span *ngIf="!p.learnerRating" class="text-muted small">—</span>
+              </td>
+              
+              <td class="action-cell">
+                <button class="btn-icon-sm" title="Ouvrir les détails" (click)="$event.stopPropagation(); openDetail(p)">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div> <!-- / Main Table Content -->
+
+    <!-- Side Panel -->
+    <aside class="pm-side-panel animate-fade-in" *ngIf="selectedPortfolio && editableMetadata">
+      <div class="panel-header">
+        <h3><i class="bi bi-sliders"></i> Mode Édition</h3>
+        <button class="btn-close" (click)="closeDetail()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="pm-detail-body">
+        
+        <!-- Read-Only Identity -->
+        <div class="pm-detail-section">
+          <h4><i class="bi bi-person-badge"></i> Identité du Document</h4>
+          <div class="pm-detail-grid">
+            <div class="pm-detail-item">
+              <label>Apprenant</label>
+              <span>{{ selectedPortfolio.learnerName || '—' }} <span class="id-tag">#{{ selectedPortfolio.learnerId }}</span></span>
+            </div>
+            <div class="pm-detail-item">
+               <label>Score Complétude</label>
+               <div style="display:flex; align-items:center; gap:0.5rem">
+                 <div class="completeness-wrapper">
+                    <div class="completeness-pill">
+                      <div class="completeness-bar" [style.width.%]="selectedPortfolio.completenessScore || 0"></div>
+                    </div>
+                  </div>
+                  <span style="font-weight:700; font-size:0.85rem">{{ selectedPortfolio.completenessScore || 0 }}%</span>
+               </div>
+            </div>
+          </div>
+          <div class="pm-detail-item mt-3" *ngIf="selectedPortfolio.learnerRating">
+            <label>Évaluation Learner</label>
+            <div class="d-flex align-items-center gap-2">
+              <div class="stars-display">
+                <i class="bi bi-star-fill text-warning" *ngFor="let s of [1,2,3,4,5].slice(0, selectedPortfolio.learnerRating)"></i>
+                <i class="bi bi-star text-muted" *ngFor="let s of [1,2,3,4,5].slice(selectedPortfolio.learnerRating)"></i>
+              </div>
+              <strong>{{ selectedPortfolio.learnerRating }} / 5</strong>
+            </div>
+            <p class="review-quote mt-2" *ngIf="selectedPortfolio.reviewComment">
+              <i class="bi bi-quote"></i> {{ selectedPortfolio.reviewComment }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Overrides Form -->
+        <div class="pm-detail-section edit-overlay-group">
+          <h4><i class="bi bi-pen-fill"></i> Overrides Admin <span class="override-badge">Privilégié</span></h4>
+          
+          <div class="edit-grid">
+            <div class="form-group">
+              <label>Compétences (Tags)</label>
+              <textarea class="pm-input" [(ngModel)]="editableMetadata.skills" placeholder="Tag1, Tag2..."></textarea>
+              <span class="field-hint">Séparées par des virgules</span>
+            </div>
+
+            <div class="form-group">
+              <label>Visibilité</label>
+              <select class="pm-input" [(ngModel)]="editableMetadata.visibility">
+                <option value="PUBLIC">PUBLIC (Accessible)</option>
+                <option value="PRIVATE">PRIVATE (Restreint)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="toggle-switch">
+                <input type="checkbox" id="featureToggleAdmin" [(ngModel)]="editableMetadata.featured" [disabled]="editableMetadata.visibility !== 'PUBLIC' || editableMetadata.archived" />
+                <label for="featureToggleAdmin" class="switch-label"></label>
+                <span class="toggle-val">Mettre en favori <span style="font-weight:normal; font-size:0.75rem; color:#94a3b8">(Public requis)</span></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>État du Registre</label>
+              <select class="pm-input" [(ngModel)]="editableMetadata.archived">
+                <option [ngValue]="false">ACTIF (En ligne)</option>
+                <option [ngValue]="true">ARCHIVÉ (Désactivé)</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="pm-btn pm-btn--primary block-btn" (click)="saveMetadata()">
+            <i class="bi bi-cloud-arrow-up-fill"></i> Sauvegarder les modifications
+          </button>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="danger-section">
+          <h4><i class="bi bi-exclamation-triangle-fill"></i> Gestion Avancée</h4>
+          <div class="danger-actions">
+            <button *ngIf="!selectedPortfolio.archived" class="pm-btn pm-btn--danger-outline block-btn" (click)="onArchive(selectedPortfolio.id)">
+              <i class="bi bi-archive-fill"></i> Archiver le document
+            </button>
+            <button *ngIf="selectedPortfolio.archived" class="pm-btn pm-btn--success-outline block-btn" (click)="onRestore(selectedPortfolio.id)">
+              <i class="bi bi-arrow-counterclockwise"></i> Restaurer le document
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+</div>

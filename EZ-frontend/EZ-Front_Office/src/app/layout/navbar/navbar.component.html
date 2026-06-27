@@ -1,0 +1,125 @@
+<nav class="fixed top-0 w-full z-50 transition-all duration-300"
+     [class.bg-white]="isScrolled"
+     [class.shadow-lg]="isScrolled"
+     [ngClass]="!isScrolled ? 'bg-white/80 backdrop-blur-md' : ''">
+  <div class="container-custom">
+    <div class="flex justify-between items-center py-4">
+      <!-- Logo -->
+      <a routerLink="/" class="flex items-center space-x-2 group">
+        <div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center 
+                    transform group-hover:rotate-12 transition-transform duration-300">
+          <span class="text-white font-bold text-xl">EZ</span>
+        </div>
+        <span class="font-bold text-xl" 
+              [class.text-gray-900]="isScrolled"
+              [class.text-white]="!isScrolled">
+          EZ-Learning
+        </span>
+      </a>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center space-x-8">
+        <a *ngFor="let item of menuItems; let i = index"
+           [routerLink]="item.path"
+           routerLinkActive="text-primary-600 font-semibold"
+           [routerLinkActiveOptions]="{exact: true}"
+           class="menu-item-{{i}} nav-link transition-colors duration-300 cursor-pointer
+                  hover:text-primary-600 relative group"
+           [class.text-gray-700]="isScrolled"
+           [class.text-white]="!isScrolled"
+           (mouseenter)="animateMenuItem(i)">
+          {{ item.label }}
+          <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary-600 
+                       group-hover:w-full transition-all duration-300"></span>
+        </a>
+      </div>
+
+      <!-- Auth Buttons -->
+      <div class="hidden md:flex items-center space-x-4">
+          <div class="relative group">
+            <button class="flex items-center space-x-2 focus:outline-none">
+              <img src="https://ui-avatars.com/api/?name=User&background=2563eb&color=fff&size=40"
+                   alt="Profile"
+                   class="w-10 h-10 rounded-full border-2 border-primary-600 
+                          group-hover:border-primary-700 transition-all duration-300">
+            </button>
+            <!-- Dropdown menu -->
+            <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl 
+                        opacity-0 invisible group-hover:opacity-100 group-hover:visible
+                        transition-all duration-300 transform group-hover:translate-y-0 
+                        translate-y-2">
+              <a routerLink="/profile" 
+                 class="block px-4 py-2 text-gray-800 hover:bg-primary-50 
+                        hover:text-primary-600 first:rounded-t-lg">
+                Mon Profil
+              </a>
+              <a href="#" 
+                 class="block px-4 py-2 text-gray-800 hover:bg-primary-50 
+                        hover:text-primary-600">
+                Mes Formations
+              </a>
+              <a href="#" 
+                 class="block px-4 py-2 text-gray-800 hover:bg-primary-50 
+                        hover:text-primary-600">
+                Mes Certifications
+              </a>
+              <hr class="my-1">
+              <a (click)="logout()" 
+                 class="block px-4 py-2 text-red-600 hover:bg-red-50 
+                        last:rounded-b-lg cursor-pointer">
+                Déconnexion
+              </a>
+            </div>
+          </div>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button class="md:hidden focus:outline-none" 
+              (click)="toggleMobileMenu()"
+              [class.text-gray-900]="isScrolled"
+              [class.text-white]="!isScrolled">
+        <svg *ngIf="!isMobileMenuOpen" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg *ngIf="isMobileMenuOpen" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu fixed inset-0 bg-white z-40 pt-20 md:hidden" 
+       *ngIf="isMobileMenuOpen"
+       (click)="toggleMobileMenu()">
+    <div class="container-custom" (click)="$event.stopPropagation()">
+      <div class="flex flex-col space-y-4">
+        <a *ngFor="let item of menuItems"
+           [routerLink]="item.path"
+           class="py-3 px-4 text-gray-800 hover:bg-primary-50 
+                  hover:text-primary-600 rounded-lg transition-all duration-300
+                  transform hover:translate-x-2"
+           (click)="toggleMobileMenu()">
+          <div class="flex items-center space-x-3">
+            <i class="w-6 h-6 text-primary-600"></i>
+            <span>{{ item.label }}</span>
+          </div>
+        </a>
+        <hr class="my-2">
+          <a routerLink="/profile" 
+             class="py-3 px-4 text-gray-800 hover:bg-primary-50 rounded-lg"
+             (click)="toggleMobileMenu()">
+            Mon Profil
+          </a>
+          <a (click)="logout()" 
+             class="py-3 px-4 text-gray-800 hover:bg-primary-50 rounded-lg cursor-pointer"
+             (click)="toggleMobileMenu()">
+            Déconnexion
+          </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Spacer for fixed navbar -->
+<div class="h-16"></div>

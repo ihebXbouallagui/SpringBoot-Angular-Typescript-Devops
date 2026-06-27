@@ -1,0 +1,43 @@
+<section class="testimonials-section py-20 bg-gray-50">
+  <div class="container-custom">
+    <div class="text-center mb-12">
+      <span class="text-primary-600 font-semibold uppercase tracking-wider">Témoignages</span>
+      <h2 class="section-title">Ce que disent nos étudiants</h2>
+      <p class="section-subtitle">Découvrez les expériences de ceux qui nous ont fait confiance</p>
+    </div>
+
+    <swiper-container init="false" class="testimonials-swiper">
+      <swiper-slide *ngFor="let testimonial of testimonials">
+        <div class="testimonial-card mx-2">
+          <div class="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl 
+                      transition-all duration-300 h-full">
+            <!-- Rating -->
+            <div class="flex mb-4">
+              <span *ngFor="let star of [].constructor(testimonial.rating); let i = index" 
+                    class="text-yellow-400 text-xl">★</span>
+              <span *ngIf="testimonial.rating < 5" 
+                    class="text-gray-300 text-xl">★</span>
+            </div>
+
+            <!-- Content -->
+            <p class="text-gray-600 mb-6 italic">
+              "{{ testimonial.content }}"
+            </p>
+
+            <!-- Author -->
+            <div class="flex items-center">
+              <img [src]="testimonial.image" 
+                   [alt]="testimonial.name"
+                   class="w-12 h-12 rounded-full mr-4 border-2 border-primary-200">
+              <div>
+                <h4 class="font-semibold text-gray-900">{{ testimonial.name }}</h4>
+                <p class="text-sm text-gray-500">{{ testimonial.role }} chez {{ testimonial.company }}</p>
+                <p class="text-xs text-gray-400 mt-1">{{ testimonial.date }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+    </swiper-container>
+  </div>
+</section>

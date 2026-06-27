@@ -1,0 +1,53 @@
+
+<div class="d-flex justify-content-end mb-3">
+      <button type="button" class="btn btn-success" (click)="addHackathon()">
+        + Add Hackathon
+      </button>
+    </div>
+
+<div class="col-xl-12">
+    <app-card cardTitle="Hover Table" [options]="false" blockClass="table-border-style">
+     
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th >#</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>StartDate</th>
+              <th>EndDate</th>
+              <th>Rewards</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+<tbody>
+  <tr 
+  *ngFor="let hackathon of hackathons; let i = index"
+  (click)="goToHackathonDetails(hackathon.id_hackathon)"
+  style="cursor: pointer;"
+  >
+    <td>{{ i + 1 }}</td> 
+    <td>{{ hackathon.name }}</td>
+    <td>{{ hackathon.description }}</td>
+    <td>{{ hackathon.startDate }}</td>
+    <td>{{ hackathon.endDate }}</td>
+    <td>{{ hackathon.reward }}</td>
+    <td>
+      <span class="badge" [class.bg-primary]="hackathon.type === 'INDIV'" [class.bg-warning]="hackathon.type === 'EQUIPE'">
+        {{ hackathon.type === 'EQUIPE' ? '👥 Équipe' : '🧑 Individuel' }}
+      </span>
+    </td>
+    <td>
+      <button type="button" class="btn btn-primary" (click)="updateHackathon(hackathon.id_hackathon); $event.stopPropagation()">UPDATE</button>
+      <button type="button" class="btn btn-danger"  (click)="deleteHackathon(hackathon.id_hackathon); $event.stopPropagation()">DELETE</button>
+    </td>
+  </tr>
+</tbody>
+        </table>
+      </div>
+    </app-card>
+  </div>
+
+

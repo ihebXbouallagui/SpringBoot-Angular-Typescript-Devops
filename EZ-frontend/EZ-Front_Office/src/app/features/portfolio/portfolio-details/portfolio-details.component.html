@@ -1,0 +1,272 @@
+<section class="details-wrapper animate-fade-in">
+  <div class="nav-back">
+    <a routerLink="/portfolio" class="btn-back">
+      <i class="bi bi-arrow-left"></i> Retour aux certifications
+    </a>
+  </div>
+
+  <!-- Notifications -->
+  <div *ngIf="message" class="alert alert--success animate-slide-up">
+    <i class="bi bi-check-circle-fill"></i> {{ message }}
+  </div>
+  <div *ngIf="error" class="alert alert--error animate-slide-up">
+    <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loader-container">
+    <div class="premium-spinner"></div>
+    <p>Chargement des détails de votre certification...</p>
+  </div>
+
+  <div *ngIf="!loading && !details" class="error-state animate-slide-up">
+    <i class="bi bi-file-earmark-x"></i>
+    <h3>Certification introuvable</h3>
+    <p>Ce certificat n'existe pas ou ne vous appartient pas.</p>
+  </div>
+
+  <article *ngIf="details && !loading" class="detail-card animate-slide-up">
+    
+    <!-- Hero Banner -->
+    <header class="cert-hero">
+      <div class="hero-titles">
+        <div class="badge-cluster">
+          <span class="badge badge--status" [attr.data-status]="details.certificateStatus">{{ details.certificateStatus }}</span>
+          <span class="badge" [ngClass]="details.visibility === 'PUBLIC' ? 'badge--public' : 'badge--private'">
+            <i class="bi" [ngClass]="details.visibility === 'PUBLIC' ? 'bi-globe' : 'bi-lock-fill'"></i>
+            {{ details.visibility }}
+          </span>
+          <span *ngIf="details.isPremium" class="badge badge--premium animate-pulse">
+            <i class="bi bi-star-fill"></i> PREMIUM
+          </span>
+          <span *ngIf="details.isPaid" class="badge badge--paid">
+            <i class="bi bi-patch-check-fill"></i> VÉRIFIÉ
+          </span>
+        </div>
+        <h1>{{ details.certificateTitle }}</h1>
+        <p class="course-label">{{ details.courseTitle }}</p>
+        
+        <!-- Star Rating & Review -->
+        <div class="rating-box-premium">
+          <div class="learner-rating-mini" (mouseleave)="setHoverRating(0)">
+            <div class="stars">
+              <i class="bi" 
+                 *ngFor="let star of [1,2,3,4,5]" 
+                 [ngClass]="(hoverRating || (rating?.ratingValue || 0)) >= star ? 'bi-star-fill active' : 'bi-star'"
+                 (mouseenter)="setHoverRating(star)"
+                 (click)="rateCertificate(star)"></i>
+            </div>
+            <span class="rating-label" *ngIf="rating">Ma maîtrise : {{ rating.ratingValue }}/5</span>
+            <span class="rating-label text-muted" *ngIf="!rating">Évaluez votre maîtrise</span>
+          </div>
+
+          <!-- Review Comment -->
+          <div class="review-comment-block" *ngIf="rating">
+            <div *ngIf="!showReviewEditor" class="review-display">
+              <p *ngIf="rating.reviewComment" class="comment-text">"{{ rating.reviewComment }}"</p>
+              <button class="btn-text-action" (click)="showReviewEditor = true">
+                <i class="bi bi-chat-dots-fill"></i>
+                {{ rating.reviewComment ? 'Modifier mon avis' : 'Ajouter un avis écrit' }}
+              </button>
+            </div>
+            <div *ngIf="showReviewEditor" class="review-editor animate-fade-in">
+              <textarea [(ngModel)]="tempReviewComment" placeholder="Votre avis sur cette formation..."></textarea>
+              <div class="editor-actions">
+                <button class="pm-btn pm-btn--ghost pm-btn--sm" (click)="showReviewEditor = false">Annuler</button>
+                <button class="pm-btn pm-btn--primary pm-btn--sm" (click)="saveReview()">Enregistrer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-icon">
+        <i class="bi bi-award-fill"></i>
+      </div>
+    </header>
+
+    <div class="layout-content">
+      <!-- Main Content Block -->
+      <div class="main-info-col">
+        <h3><i class="bi bi-file-text"></i> Informations générales</h3>
+        
+        <div class="info-grid">
+          <div class="info-block">
+            <label>Émis le</label>
+            <div class="val">{{ details.issueDate | date:'longDate' }}</div>
+          </div>
+          <div class="info-block">
+            <label>ID d'enregistrement</label>
+            <div class="val text-mono">{{ details.id }}</div>
+          </div>
+        </div>
+
+        <div class="completeness-section">
+          <label><span>Complétude du profil</span> <span>{{ details.completenessScore }}%</span></label>
+          <div class="bar-frame">
+            <div class="bar-fill" [style.width.%]="details.completenessScore"></div>
+          </div>
+        </div>
+
+        <div *ngIf="details.skills" class="skills-block">
+          <h3><i class="bi bi-lightning-charge"></i> Compétences validées</h3>
+          <div class="skills-list">
+            <span class="skill-tag" *ngFor="let s of details.skills.split(',')">
+              {{ s.trim() }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Personal Notes Section -->
+        <div class="personal-notes-section">
+          <div class="notes-header">
+            <h3><i class="bi bi-journal-text"></i> Mes Notes Personnelles</h3>
+            <span class="notes-count">{{ notes.length }} note{{ notes.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <!-- Add Note Form -->
+          <div class="add-note-box">
+            <textarea [(ngModel)]="newNoteContent" 
+                      placeholder="Ajouter une réflexion, un rappel ou un point clé pour un recruteur..." 
+                      class="pm-input"></textarea>
+            <div class="add-actions">
+              <button class="pm-btn pm-btn--primary pm-btn--sm" 
+                      [disabled]="!newNoteContent.trim()" 
+                      (click)="addNote()">
+                <i class="bi bi-plus-lg"></i> Ajouter la note
+              </button>
+            </div>
+          </div>
+
+          <!-- Notes List -->
+          <div class="notes-list" *ngIf="notes.length > 0">
+            <div class="note-card animate-slide-up" *ngFor="let note of notes">
+              <div class="note-body" *ngIf="editingNoteId !== note.id">
+                <p>{{ note.content }}</p>
+                <div class="note-footer">
+                  <span class="note-date">{{ note.createdAt | date:'short' }}</span>
+                  <div class="note-actions">
+                    <ng-container *ngIf="confirmingDeleteNoteId !== note.id">
+                      <button class="btn-icon" (click)="startEditNote(note)" title="Modifier"><i class="bi bi-pencil"></i></button>
+                      <button class="btn-icon btn-icon--danger" (click)="confirmDeleteNote(note.id)" title="Supprimer"><i class="bi bi-trash"></i></button>
+                    </ng-container>
+                    
+                    <ng-container *ngIf="confirmingDeleteNoteId === note.id">
+                      <button class="pm-btn pm-btn--danger pm-btn--xs animate-pulse" (click)="deleteNote(note.id)">
+                        Confirmer ?
+                      </button>
+                      <button class="btn-icon btn-icon--ghost" (click)="confirmingDeleteNoteId = null">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Edit Mode -->
+              <div class="note-edit-box" *ngIf="editingNoteId === note.id">
+                <textarea [(ngModel)]="editNoteContent" class="pm-input"></textarea>
+                <div class="edit-actions">
+                  <button class="pm-btn pm-btn--ghost pm-btn--sm" (click)="cancelEditNote()">Annuler</button>
+                  <button class="pm-btn pm-btn--primary pm-btn--sm" (click)="saveNote(note.id)">Enregistrer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-notes" *ngIf="notes.length === 0">
+            <i class="bi bi-chat-left-dots"></i>
+            <p>Aucune note pour le moment. Utilisez cet espace pour vos rappels privés.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Sidebar -->
+      <aside class="sidebar-col">
+        
+        <!-- Sharing Module -->
+        <div class="sidebar-section public-share-module" *ngIf="details.shareToken">
+          <h4><i class="bi bi-share-fill"></i> Partage Externe</h4>
+          <div class="qr-box">
+            <img [src]="getQrCodeUrl()" alt="QR Code de vérification">
+          </div>
+          <div class="share-link-group">
+            <input type="text" class="premium-input" [value]="getPublicFrontUrl()" readonly />
+            <button class="btn-copy" (click)="copyShareLink()" title="Copier le lien">
+              <i class="bi bi-copy"></i> Copier
+            </button>
+            <button class="btn-linkedin" (click)="shareToLinkedIn()" title="Partager sur LinkedIn">
+              <i class="bi bi-linkedin"></i> LinkedIn
+            </button>
+          </div>
+          <div class="view-count-block" *ngIf="details.publicViewCount !== undefined">
+            <i class="bi bi-eye"></i> Ce certificat a été vu {{ details.publicViewCount }} fois
+          </div>
+        </div>
+
+        <!-- Payment & Pro Access -->
+        <div class="sidebar-section payment-module" *ngIf="details.price && details.price > 0 && !details.isPaid">
+          <h4><i class="bi bi-credit-card-fill"></i> Accès Premium</h4>
+          <p class="payment-desc">Obtenez votre certificat officiel et le badge de vérification.</p>
+          <div class="price-bubble">{{ details.price | currency:'USD' }}</div>
+          <button class="pm-btn pm-btn--primary w-100" (click)="payForCertificate()" [disabled]="paying">
+            <i class="bi bi-stripe"></i> {{ paying ? 'Traitement...' : 'Payer avec Stripe' }}
+          </button>
+        </div>
+
+        <!-- Official Document -->
+        <div class="sidebar-section" *ngIf="details.isPaid || !details.price || details.price === 0">
+          <h4><i class="bi bi-file-earmark-pdf-fill"></i> Document Officiel</h4>
+          <button class="btn-action btn-action--secondary w-100" (click)="downloadPdf()" [disabled]="downloadingPdf">
+            <i class="bi bi-download"></i> {{ downloadingPdf ? 'Génération...' : 'Télécharger PDF' }}
+          </button>
+        </div>
+
+        <!-- Visibility Control -->
+        <div class="sidebar-section setting-toggles">
+          <h4><i class="bi bi-sliders2-vertical"></i> Paramètres</h4>
+          
+          <!-- Visibility Switch -->
+          <div class="toggle-row">
+            <span class="toggle-label"><i class="bi bi-globe"></i> Mode public</span>
+            <div class="premium-toggle">
+              <input type="checkbox" id="visibilityToggle" 
+                     [checked]="details.visibility === 'PUBLIC'" 
+                     (change)="details.visibility === 'PUBLIC' ? makePrivate() : makePublic()" />
+              <label for="visibilityToggle"></label>
+            </div>
+          </div>
+
+          <!-- Feature Switch -->
+          <div class="toggle-row">
+            <span class="toggle-label"><i class="bi bi-star-fill text-warning"></i> En favori</span>
+            <div class="premium-toggle">
+              <input type="checkbox" id="featureToggle" 
+                     [checked]="details.featured" 
+                     [disabled]="details.visibility === 'PRIVATE'"
+                     (change)="toggleFeatured()" />
+              <label for="featureToggle"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="sidebar-section action-buttons">
+          <h4>Actions avancées</h4>
+          <div *ngIf="details.visibility === 'PRIVATE'" class="alert-inline alert-inline--warning">
+            <i class="bi bi-lock-fill"></i> Passez en mode <strong>Public</strong> pour générer un lien de partage.
+          </div>
+          <button class="btn-action btn-action--secondary" 
+                  (click)="details.shareEnabled ? revokeShare() : generateShare()" 
+                  [disabled]="details.visibility === 'PRIVATE'">
+            <i class="bi" [ngClass]="details.shareEnabled ? 'bi-link-slash' : 'bi-link-45deg'"></i> 
+            {{ details.shareEnabled ? 'Désactiver le lien' : 'Générer un lien' }}
+          </button>
+          <button class="btn-action btn-action--danger" (click)="hideEntry()">
+            <i class="bi bi-archive"></i> Déplacer aux archives
+          </button>
+        </div>
+
+      </aside>
+    </div>
+  </article>
+
+</section>

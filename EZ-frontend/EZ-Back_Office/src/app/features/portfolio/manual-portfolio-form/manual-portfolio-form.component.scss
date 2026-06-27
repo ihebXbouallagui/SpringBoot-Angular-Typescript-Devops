@@ -1,0 +1,160 @@
+// =========================================================
+// PREMIUM BO MANUAL PORTFOLIO FORM SCSS OVERHAUL
+// =========================================================
+$primary: #4f46e5;
+$indigo: #4338ca;
+$primary-hover: #3730a3;
+$success: #10b981;
+$danger: #ef4444;
+$warning: #f59e0b;
+$text-dark: #0f172a;
+$text-muted: #64748b;
+$border: #e2e8f0;
+$border-error: #fca5a5;
+$bg-error: #fef2f2;
+$surface: #ffffff;
+$bg-light: #f8fafc;
+
+$shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+$shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08);
+$shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.1);
+
+.form-container {
+  max-width: 900px;
+  margin: 3rem auto;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: $text-dark;
+  background-color: transparent;
+}
+
+// Utilities
+.animate-fade-in { animation: fadeIn 0.4s ease-out; }
+.animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+// ── Header ───────────────────────────────────────────
+.form-header {
+  text-align: center; margin-bottom: 3rem;
+  h2 { font-size: 2.2rem; font-weight: 900; color: #0f172a; margin-bottom: 0.5rem; letter-spacing: -0.03em; }
+  p { color: $text-muted; font-size: 1.1rem; max-width: 600px; margin: 0 auto; line-height: 1.5; }
+}
+
+// ── Notifications ────────────────────────────────────
+.notification-area {
+  margin-bottom: 2rem;
+  .alert {
+    padding: 1.25rem 1.5rem; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 0.8rem; box-shadow: $shadow-sm;
+    &--success { background: #ecfdf5; color: #065f46; border: 1px solid #34d399; }
+    &--error   { background: #fef2f2; color: #991b1b; border: 1px solid #f87171; }
+  }
+}
+
+// ── Form Card ────────────────────────────────────────
+.premium-form-card {
+  background: $surface; border-radius: 24px; box-shadow: $shadow-lg;
+  border: 1px solid rgba(226, 232, 240, 0.8); overflow: hidden;
+}
+
+// ── Form Sections ────────────────────────────────────
+.form-section {
+  padding: 2.5rem 3rem; border-bottom: 1px solid #f1f5f9;
+  &:last-child { border-bottom: none; }
+  
+  .section-title {
+    font-size: 1.15rem; font-weight: 850; color: #0f172a; display: flex; align-items: center; gap: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 2rem;
+    i { color: $primary; font-size: 1.35rem; background: #e0e7ff; padding: 0.5rem; border-radius: 10px; }
+  }
+}
+
+// ── Form Grid ─────────────────────────────────────────
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem;
+  .col-span-2 { grid-column: span 2; }
+
+  .form-group {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    
+    label { font-size: 0.9rem; font-weight: 750; color: #334155; display: flex; align-items: center; gap: 0.4rem; }
+    .required { color: $danger; font-weight: bold; }
+
+    .input-wrapper {
+      position: relative; display: flex; align-items: center;
+      i { position: absolute; left: 1.25rem; color: #94a3b8; font-size: 1.1rem; }
+      .pm-input { padding-left: 3rem; }
+    }
+
+    .pm-input {
+      width: 100%; padding: 0.85rem 1.25rem; border-radius: 12px; border: 1px solid #cbd5e1;
+      font-size: 1rem; color: #0f172a; background: #ffffff; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: $shadow-sm; font-family: inherit;
+      &::placeholder { color: #94a3b8; }
+      &:focus { border-color: $primary; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); outline: none; background: #fff; }
+      &.has-error { border-color: $border-error; background: $bg-error; &:focus { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1); } }
+    }
+
+    select.pm-input {
+      appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1.25rem center; padding-right: 3rem; cursor: pointer;
+    }
+
+    textarea.pm-input { resize: vertical; min-height: 100px; padding: 1rem 1.25rem; }
+
+    .hint-text { font-size: 0.8rem; color: #64748b; font-style: italic; }
+    .error-text { color: $danger; font-size: 0.8rem; font-weight: 600; margin-top: 0.25rem; }
+  }
+}
+
+// ── Toggle Switch ─────────────────────────────────────
+.toggle-group {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.5rem; background: #f8fafc; border: 1px solid $border; border-radius: 16px;
+  .toggle-switch {
+    display: flex; align-items: center; gap: 1rem;
+    input { display: none; }
+    .switch-label {
+      width: 50px; height: 28px; background: #cbd5e1; border-radius: 14px; position: relative; cursor: pointer; transition: 0.3s;
+      &::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: white; border-radius: 50%; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    }
+    input:checked + .switch-label { background: $success; &::after { transform: translateX(22px); } }
+    .toggle-state { font-size: 0.9rem; font-weight: 750; color: #475569; width: 40px;}
+  }
+}
+
+// ── Actions ───────────────────────────────────────────
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 1rem; padding: 2rem 3rem; background: #fafbfc; border-top: 1px solid #e2e8f0;
+  .pm-btn {
+    display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.75rem;
+    border-radius: 12px; font-weight: 750; font-size: 1rem; cursor: pointer; border: none; transition: all 0.2s;
+    &--ghost   { background: transparent; border: 1px solid #cbd5e1; color: #475569; &:hover { background: #f1f5f9; color: #0f172a; } }
+    &--primary { background: $primary; color: white; box-shadow: 0 4px 12px rgba(79,70,229,0.25); &:hover { background: $primary-hover; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79,70,229,0.35); } }
+    &:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+  }
+}
+
+// ── Loading ───────────────────────────────────────────
+.form-loader {
+  display: flex; flex-direction: column; align-items: center; padding: 4rem; color: #64748b; font-weight: 600;
+  .spinner { width: 40px; height: 40px; border: 3px solid rgba(79,70,229,0.15); border-top-color: $primary; border-radius: 50%; animation: spin 1s infinite linear; margin-bottom: 1rem; }
+}
+
+@media (max-width: 768px) {
+  .form-grid { grid-template-columns: 1fr; .col-span-2 { grid-column: auto; } }
+  .form-section { padding: 2rem 1.5rem; }
+  .form-actions { padding: 1.5rem; flex-direction: column-reverse; .pm-btn { width: 100%; justify-content: center; } }
+}
+
+// ── Star Rating Input ──────────────────────────────────
+.star-rating-input {
+  display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
+  i { 
+    font-size: 1.8rem; color: #cbd5e1; cursor: pointer; transition: all 0.2s; 
+    &:hover { transform: scale(1.15); color: #f59e0b; }
+    &.active { 
+      color: $warning; 
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.4)); 
+    }
+  }
+  .rating-label { font-size: 1rem; font-weight: 850; color: $text-dark; margin-left: 1rem; }
+}

@@ -1,0 +1,101 @@
+<div class="cv-matcher-container">
+  <div class="header">
+    <h1>
+      <i class="fas fa-search-location"></i>
+      Trouver des Offres Compatibles avec votre CV
+    </h1>
+    <p class="subtitle">Téléchargez votre CV et découvrez les opportunités qui vous correspondent</p>
+  </div>
+
+  <div class="upload-section">
+    <div class="upload-card">
+      <div class="upload-icon">
+        <i class="fas fa-file-pdf"></i>
+      </div>
+      <h3>Télécharger votre CV</h3>
+      <p>Format accepté: PDF uniquement</p>
+      
+      <label for="cv-upload" class="upload-btn">
+        <i class="fas fa-cloud-upload-alt"></i>
+        Choisir un fichier
+      </label>
+      <input 
+        type="file" 
+        id="cv-upload" 
+        accept=".pdf"
+        (change)="onFileSelected($event)"
+        style="display: none;">
+      
+      <div class="file-info" *ngIf="selectedFile">
+        <i class="fas fa-check-circle"></i>
+        <span>{{ selectedFile.name }}</span>
+      </div>
+
+      <button 
+        class="search-btn" 
+        (click)="searchMatchingJobs()"
+        [disabled]="!selectedFile || loading">
+        <i class="fas fa-search"></i>
+        {{ loading ? 'Recherche en cours...' : 'Rechercher des Offres' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="results-section" *ngIf="searched">
+    <div class="results-header">
+      <h2>
+        <i class="fas fa-map-marked-alt"></i>
+        Offres Compatibles ({{ getJobsWithLocation().length }})
+      </h2>
+      <p>Les offres sont affichées sur la carte ci-dessous</p>
+    </div>
+
+    <div class="map-container">
+      <div id="map"></div>
+    </div>
+
+    <div class="jobs-list">
+      <div class="job-card" *ngFor="let job of matchingJobs">
+        <div class="job-header">
+          <div class="company-logo">
+            <i class="fas fa-building"></i>
+          </div>
+          <div class="job-info">
+            <h3>{{ job.nameJoboffer }}</h3>
+            <p class="company-name">
+              <i class="fas fa-briefcase"></i>
+              {{ job.company?.nameCompany }}
+            </p>
+          </div>
+          <span class="match-badge">
+            <i class="fas fa-check"></i>
+            Compatible
+          </span>
+        </div>
+        
+        <div class="job-details">
+          <div class="detail-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ job.company?.cityCompany }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>{{ job.offerSalary || 'À négocier' }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="fas fa-clock"></i>
+            <span>{{ job.contratTypeoffer }}</span>
+          </div>
+        </div>
+
+        <p class="job-description">{{ job.descriptionOffer }}</p>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="matchingJobs.length === 0">
+      <i class="fas fa-inbox"></i>
+      <h3>Aucune offre trouvée</h3>
+      <p>Essayez avec un autre CV</p>
+    </div>
+  </div>
+</div>

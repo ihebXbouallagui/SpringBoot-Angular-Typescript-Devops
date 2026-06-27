@@ -1,0 +1,365 @@
+<section class="portfolio-container animate-fade-in">
+
+  <!-- Hero Section -->
+  <header class="portfolio-hero">
+    <div class="hero-content">
+      <h1>Mon Portfolio <span class="text-gradient">Certifications</span></h1>
+      <p class="hero-subtitle">Gérez et partagez vos certifications académiques avec élégance.</p>
+      <div class="hero-meta" *ngIf="currentEmail">
+        <span class="user-pill"><i class="bi bi-person-circle"></i> {{ currentEmail }}</span>
+        <span class="id-pill">ID Apprenant: {{ learnerId }}</span>
+      </div>
+    </div>
+
+    <!-- Stats Dashboard Overlay -->
+    <div class="stats-dashboard animate-slide-up" *ngIf="!loading && certificates.length > 0">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-collection"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.total }}</span>
+          <span class="stat-label">Total Certificats</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--success"><i class="bi bi-globe"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.public }}</span>
+          <span class="stat-label">Visibles Publiquement</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--warning"><i class="bi bi-star"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.featured }}</span>
+          <span class="stat-label">Mis en Avant</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--purple"><i class="bi bi-eye"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.totalViews }}</span>
+          <span class="stat-label">Vues Totales</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifications -->
+  <div class="notification-area">
+    <div *ngIf="message" class="alert alert--success animate-slide-up">
+      <i class="bi bi-check-circle-fill"></i> {{ message }}
+    </div>
+    <div *ngIf="error" class="alert alert--error animate-slide-up">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+    </div>
+  </div>
+
+  <main class="portfolio-main">
+    <div class="portfolio-grid-layout">
+      
+      <div class="main-content-flow">
+        <!-- Featured Section -->
+        <section class="featured-section" *ngIf="!loading && featuredCertificates.length > 0">
+      <div class="section-title">
+        <i class="bi bi-star-fill text-warning"></i>
+        <h3>Mis en Avant</h3>
+      </div>
+      <div class="featured-carousel">
+        <div class="featured-card glass-panel" *ngFor="let cert of featuredCertificates">
+          <div class="featured-card__icon"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="featured-card__info">
+            <h4>{{ cert.certificateTitle }}</h4>
+            <p>{{ cert.courseTitle }}</p>
+          </div>
+          <div class="featured-card__meta">
+            <span class="view-count" *ngIf="cert.publicViewCount && cert.publicViewCount > 0" title="Vues publiques">
+              <i class="bi bi-eye-fill"></i> {{ cert.publicViewCount }}
+            </span>
+            <a [routerLink]="['/portfolio/certificates', cert.id]" class="btn-circular btn-circular--primary">
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter / Search / Sort Toolbar -->
+    <div class="toolbar glass-panel" *ngIf="!loading && certificates.length > 0">
+      <div class="toolbar-top">
+        <div class="search-wrapper">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Rechercher par titre ou cours..." [(ngModel)]="searchTerm" />
+          <button *ngIf="searchTerm" class="clear-search" (click)="searchTerm = ''" title="Effacer"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="filter-controls">
+          <select class="premium-select" [(ngModel)]="statusFilter">
+            <option value="ALL">Tous statuts</option>
+            <option value="VALID">Valides</option>
+            <option value="REVOKED">Révoqués</option>
+            <option value="EXPIRED">Expirés</option>
+          </select>
+          <select class="premium-select" [(ngModel)]="visibilityFilter">
+            <option value="ALL">Toutes visibilités</option>
+            <option value="PUBLIC">Publics</option>
+            <option value="PRIVATE">Privés</option>
+          </select>
+          <button *ngIf="hasActiveFilters" class="btn-clear-filters" (click)="clearFilters()">
+            <i class="bi bi-funnel-fill"></i> Réinitialiser
+          </button>
+        </div>
+      </div>
+      <div class="toolbar-bottom">
+        <span class="result-count">
+          {{ displayedCertificates.length }} résultat(s)
+          <span *ngIf="hasActiveFilters" class="filter-active-tag">• Filtres actifs</span>
+        </span>
+        <div class="sort-controls">
+          <span class="sort-label">Trier par :</span>
+          <button class="sort-btn" [class.sort-btn--active]="sortKey === 'issueDate'" (click)="setSort('issueDate')">
+            Date <i class="bi {{ sortIcon('issueDate') }}"></i>
+          </button>
+          <button class="sort-btn" [class.sort-btn--active]="sortKey === 'certificateTitle'" (click)="setSort('certificateTitle')">
+            Titre <i class="bi {{ sortIcon('certificateTitle') }}"></i>
+          </button>
+          <button class="sort-btn" [class.sort-btn--active]="sortKey === 'publicViewCount'" (click)="setSort('publicViewCount')">
+            Vues <i class="bi {{ sortIcon('publicViewCount') }}"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="cert-grid" *ngIf="!loading && displayedCertificates.length > 0">
+      <article class="premium-card" *ngFor="let cert of displayedCertificates">
+        <div class="card-glow-effect"></div>
+        <div class="card-content">
+
+          <div class="card-header">
+            <div class="badge-cluster">
+              <span class="badge badge--status" [attr.data-status]="cert.certificateStatus">{{ cert.certificateStatus }}</span>
+              <span class="badge" [ngClass]="cert.visibility === 'PUBLIC' ? 'badge--public' : 'badge--private'">
+                <i class="bi" [ngClass]="cert.visibility === 'PUBLIC' ? 'bi-globe2' : 'bi-lock-fill'"></i>
+                {{ cert.visibility }}
+              </span>
+            </div>
+            <div class="quick-stats" *ngIf="cert.publicViewCount && cert.publicViewCount > 0" title="Vues publiques">
+              <i class="bi bi-eye"></i> {{ cert.publicViewCount }}
+            </div>
+          </div>
+
+          <div class="card-body">
+            <h4 class="cert-title">{{ cert.certificateTitle }}</h4>
+            <p class="cert-course">{{ cert.courseTitle }}</p>
+            
+            <div class="card-completeness" *ngIf="cert.completenessScore">
+              <div class="completeness-bar-wrap">
+                <div class="completeness-bar-fill" [style.width.%]="cert.completenessScore"></div>
+              </div>
+              <span class="completeness-text">Force du profil: {{ cert.completenessScore }}%</span>
+            </div>
+
+            <div class="card-skills" *ngIf="cert.skills">
+              <span class="skill-tag" *ngFor="let s of cert.skills.split(',')">{{ s.trim() }}</span>
+            </div>
+
+            <div class="card-rating" *ngIf="cert.learnerRating">
+              <div class="mini-stars">
+                <i class="bi bi-star-fill active" *ngFor="let s of [1,2,3,4,5].slice(0, cert.learnerRating)"></i>
+                <i class="bi bi-star" *ngFor="let s of [1,2,3,4,5].slice(cert.learnerRating)"></i>
+              </div>
+            </div>
+
+            <div class="cert-date">
+              <i class="bi bi-calendar-check"></i> {{ cert.issueDate | date:'dd MMM yyyy' }}
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="icon-indicators">
+              <span *ngIf="cert.shareEnabled" class="status-icon active" title="Lien de partage actif">
+                <i class="bi bi-share-fill"></i>
+              </span>
+              <span *ngIf="cert.featured" class="status-icon text-warning" title="Mis en avant">
+                <i class="bi bi-star-fill"></i>
+              </span>
+            </div>
+
+            <div class="action-bar">
+              <a class="btn-action btn-action--primary" [routerLink]="['/portfolio/certificates', cert.id]" title="Voir Détails">
+                <i class="bi bi-info-circle"></i> Détails
+              </a>
+
+              <div class="dropdown-wrapper">
+                <button class="btn-action btn-action--ghost"><i class="bi bi-three-dots-vertical"></i></button>
+                <div class="dropdown-menu">
+                  <button (click)="setVisibility(cert, cert.visibility === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC')">
+                    <i class="bi" [ngClass]="cert.visibility === 'PUBLIC' ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    {{ cert.visibility === 'PUBLIC' ? 'Rendre Privé' : 'Rendre Public' }}
+                  </button>
+                  <button (click)="cert.shareEnabled ? revokeShare(cert) : generateShare(cert)"
+                    [disabled]="cert.visibility === 'PRIVATE' && !cert.shareEnabled">
+                    <i class="bi" [ngClass]="cert.shareEnabled ? 'bi-link-45deg-slash' : 'bi-link-45deg'"></i>
+                    {{ cert.shareEnabled ? 'Révoquer le lien' : 'Générer un lien' }}
+                  </button>
+                  <button (click)="toggleFeatured(cert)" [disabled]="cert.visibility === 'PRIVATE'">
+                    <i class="bi" [ngClass]="cert.featured ? 'bi-star-slash' : 'bi-star'"></i>
+                    {{ cert.featured ? 'Retirer des favoris' : 'Mettre en favori' }}
+                  </button>
+                  <div class="dropdown-divider"></div>
+                  <button class="menu-item-danger" (click)="hideEntry(cert)">
+                    <i class="bi bi-archive"></i> Archiver
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- No results for filters -->
+    <div *ngIf="!loading && certificates.length > 0 && displayedCertificates.length === 0"
+         class="no-results-state animate-fade-in">
+      <div class="empty-illustration">
+        <i class="bi bi-search"></i>
+      </div>
+      <h4>Aucun résultat trouvé</h4>
+      <p>Nous n'avons trouvé aucun certificat correspondant à vos filtres actuels ("{{ searchTerm }}").</p>
+      <button class="pm-btn pm-btn--primary" (click)="clearFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Réinitialiser les filtres
+      </button>
+    </div>
+
+    <!-- Archives Section -->
+    <section class="archived-section" *ngIf="!loading && archivedCertificates.length > 0">
+      <button class="btn-toggle-collapsible" (click)="toggleArchived()">
+        <div class="toggle-left">
+          <i class="bi bi-archive-fill"></i>
+          <span>Archives ({{ archivedCertificates.length }})</span>
+        </div>
+        <i class="bi" [ngClass]="showArchived ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </button>
+
+      <div class="archived-grid animate-fade-in" *ngIf="showArchived">
+        <div class="archive-card" *ngFor="let cert of archivedCertificates">
+          <div class="archive-info">
+            <h5 class="archive-title">{{ cert.certificateTitle }}</h5>
+            <p class="archive-course">{{ cert.courseTitle }}</p>
+            <span class="archive-date"><i class="bi bi-calendar3"></i> {{ cert.issueDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="archive-actions">
+            <button class="btn-tiny btn-restore" (click)="restoreEntry(cert)" title="Restaurer dans le portfolio">
+              <i class="bi bi-arrow-counterclockwise"></i> Restaurer
+            </button>
+            <a [routerLink]="['/portfolio/certificates', cert.id]" class="btn-tiny btn-ghost">Voir</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loader-container">
+      <div class="premium-spinner"></div>
+      <p>Synchronisation de votre portfolio...</p>
+    </div>
+
+    <!-- Empty State (no certs at all) -->
+    <div *ngIf="!loading && certificates.length === 0" class="empty-state-card">
+      <div class="empty-illustration">
+        <i class="bi bi-award"></i>
+      </div>
+      <h3>Votre espace certifications est vide</h3>
+      <p>Il semble que vous n'ayez pas encore de certifications synchronisées. Commencez par valider vos modules ou synchronisez vos données depuis la plateforme.</p>
+      <div class="empty-actions">
+        <button class="btn-primary-lg" (click)="replayPortfolioSync()">
+          <i class="bi bi-cloud-arrow-down"></i> Synchroniser mon compte
+        </button>
+        <button class="btn-ghost-lg" (click)="createDevSample()">
+          <i class="bi bi-magic"></i> Explorer un exemple
+        </button>
+      </div>
+    </div>
+
+    </div> <!-- / .main-content-flow -->
+
+    <!-- To-Do Productivity Sidebar -->
+    <aside class="todo-productivity-sidebar" *ngIf="!loading">
+      <div class="todo-panel glass-panel">
+        <div class="todo-panel-header">
+          <h3><i class="bi bi-clock-history"></i> Rappels du jour</h3>
+          <span class="todo-badge">{{ pendingTodos.length }}</span>
+        </div>
+        
+        <p class="todo-intro">Organisez vos prochaines actions pour booster votre visibilité.</p>
+
+        <!-- Add Todo Form -->
+        <div class="add-todo-inline">
+          <input type="text" [(ngModel)]="newTodoTitle" 
+                 (keyup.enter)="addTodo()"
+                 placeholder="Nouvelle tâche..." 
+                 class="todo-input" />
+          
+          <div class="todo-form-row">
+            <select [(ngModel)]="newTodoPriority" class="priority-select">
+              <option value="LOW">Basse</option>
+              <option value="MEDIUM">Moyenne</option>
+              <option value="HIGH">Haute</option>
+            </select>
+            <button class="btn-add-todo" (click)="addTodo()" [disabled]="!newTodoTitle.trim()">
+              <i class="bi bi-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="todo-list-container">
+          <!-- Pending Tasks -->
+          <div class="todo-subgroup" *ngIf="pendingTodos.length > 0">
+            <div class="todo-item animate-slide-up" *ngFor="let t of pendingTodos" [attr.data-priority]="t.priority">
+              <div class="todo-check">
+                <input type="checkbox" [id]="'todo' + t.id" (change)="toggleTodoStatus(t)" />
+                <label [for]="'todo' + t.id"></label>
+              </div>
+              <div class="todo-info">
+                <span class="todo-title">{{ t.title }}</span>
+                <span class="todo-meta">{{ t.createdAt | date:'shortTime' }}</span>
+              </div>
+              <div class="todo-actions">
+                <button *ngIf="confirmingDeleteTodoId !== t.id" class="btn-todo-del" (click)="confirmDeleteTodo(t.id)"><i class="bi bi-x"></i></button>
+                <div *ngIf="confirmingDeleteTodoId === t.id" class="todo-confirm-wrap animate-fade-in">
+                  <button class="btn-confirm-del" (click)="deleteTodo(t.id)">Confirmer</button>
+                  <button class="btn-cancel-del" (click)="confirmingDeleteTodoId = null"><i class="bi bi-x"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completed Tasks -->
+          <div class="todo-subgroup completed-group" *ngIf="completedTodos.length > 0">
+            <div class="todo-divider"><span>Terminés</span></div>
+            <div class="todo-item todo-item--done" *ngFor="let t of completedTodos">
+              <div class="todo-check">
+                <input type="checkbox" checked [id]="'todo' + t.id" (change)="toggleTodoStatus(t)" />
+                <label [for]="'todo' + t.id"></label>
+              </div>
+              <span class="todo-title">{{ t.title }}</span>
+              <div class="todo-actions">
+                <button *ngIf="confirmingDeleteTodoId !== t.id" class="btn-todo-del" (click)="confirmDeleteTodo(t.id)"><i class="bi bi-trash"></i></button>
+                <div *ngIf="confirmingDeleteTodoId === t.id" class="todo-confirm-wrap animate-fade-in">
+                  <button class="btn-confirm-del" (click)="deleteTodo(t.id)">Supprimer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="todo-empty-state" *ngIf="todos.length === 0">
+            <i class="bi bi-check-all"></i>
+            <p>Tout est à jour !</p>
+            <span>Ajoutez une tâche pour rester productif.</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div> <!-- / .portfolio-grid-layout -->
+</main>
+</section>

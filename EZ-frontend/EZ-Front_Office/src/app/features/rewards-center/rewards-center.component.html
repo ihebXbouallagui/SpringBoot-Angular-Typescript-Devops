@@ -1,0 +1,74 @@
+<div class="rewards-container">
+
+  <div class="header-section">
+    <h1>🎯 Centre de Récompenses</h1>
+    <p class="subtitle">Améliorez vos compétences et gagnez des crédits pour vos futures formations !</p>
+  </div>
+
+  <!-- 📜 RULES -->
+  <div class="rules-card">
+    <div class="rules-icon">
+      <i class="fas fa-info-circle"></i>
+    </div>
+    <div class="rules-text">
+      <h2>Comment ça marche ?</h2>
+      <ul>
+        <li>Chaque quiz réussi vous rapporte <strong>5 crédits</strong>.</li>
+        <li>Vous pouvez réussir chaque quiz une seule fois pour obtenir la récompense.</li>
+        <li>Si vous échouez, pas d'inquiétude ! Vous pouvez retenter autant de fois que nécessaire.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 🧠 QUIZZES -->
+  <div class="quiz-list-section">
+    <h2>🧠 Quiz disponibles</h2>
+
+    <div class="quiz-grid">
+      <div *ngFor="let quiz of quizzes" class="quiz-card" [class.passed]="quiz.alreadyPassed">
+        <div class="card-header">
+          <span class="quiz-id">#{{ quiz.id }}</span>
+          <span *ngIf="quiz.alreadyPassed" class="passed-badge">
+            <i class="fas fa-check-circle"></i> Terminé
+          </span>
+        </div>
+        
+        <h3>{{ quiz.title }}</h3>
+        <p>{{ quiz.description || 'Testez vos connaissances et gagnez des crédits.' }}</p>
+
+        <div class="card-footer">
+          <div class="reward-amount">
+            <i class="fas fa-coins"></i>
+            <span>+5 Crédits</span>
+          </div>
+          
+          <button *ngIf="!quiz.alreadyPassed" (click)="startQuiz(quiz)" class="btn-start">
+            Commencer <i class="fas fa-arrow-right"></i>
+          </button>
+          
+          <button *ngIf="quiz.alreadyPassed" disabled class="btn-disabled">
+            Déjà réussi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="quizzes.length === 0" class="empty-state">
+      <i class="fas fa-search"></i>
+      <p>Aucun quiz n'est disponible pour le moment. Revenez plus tard !</p>
+    </div>
+  </div>
+
+  <!-- ✅ POPUP MODAL -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closePopup()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-icon warning">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h3>Attention</h3>
+      <p>{{ popupMessage }}</p>
+      <button class="btn-modal" (click)="closePopup()">Compris !</button>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,106 @@
+<div class="details-container" *ngIf="hackathon">
+
+  <!-- HERO SECTION -->
+  <div class="hero-section">
+    <div class="overlay">
+      <h1>{{ hackathon.name }}</h1>
+      <p class="description">
+        {{ hackathon.description }}
+      </p>
+
+      <div class="dates">
+        <span>📅 {{ hackathon.startDate | date }}</span>
+        <span>➡</span>
+        <span>🏁 {{ hackathon.endDate | date }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="info-cards">
+
+    <div class="info-card reward">
+      <h3>🏆 Récompense</h3>
+      <p>{{ hackathon.reward }}</p>
+    </div>
+
+    <div class="info-card duration">
+      <h3>⏳ Durée</h3>
+      <p>{{ getDurationInDays() }} jours</p>
+    </div>
+
+  </div>
+
+  <!-- CHALLENGES SECTION -->
+ <div class="defis-section">
+
+  <h3>Défis du Hackathon</h3>
+
+  <!-- Bouton Ajouter -->
+  <button class="add-defi-btn"
+        mat-raised-button
+        (click)="openDefiPopup()">
+  ➕ Ajouter Défi
+   </button>
+
+  <!-- Si il y a des défis -->
+<div *ngIf="hackathon?.challenges?.length > 0; else noChallenges"
+     class="defis-grid">
+
+  <div class="defi-card"
+       *ngFor="let defi of hackathon.challenges">
+
+    <div class="defi-header">
+      <h4>{{ defi.title }}</h4>
+
+      <button mat-icon-button
+          [matMenuTriggerFor]="menu"
+          class="menu-btn">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+
+  <mat-menu #menu="matMenu">
+
+    <button mat-menu-item (click)="deleteDefi(defi.id_defi)">
+      <mat-icon>delete</mat-icon>
+      <span>Delete</span>
+    </button>
+
+    <button mat-menu-item (click)="updateDefi(defi)">
+      <mat-icon>edit</mat-icon>
+      <span>Update</span>
+    </button>
+
+  </mat-menu>
+
+      <span class="difficulty-badge"
+            [ngClass]="defi.difficulty">
+        {{ defi.difficulty }}
+      </span>
+    </div>
+
+    <p class="defi-description">
+      {{ defi.description }}
+    </p>
+
+    <div class="defi-footer">
+      <span>🎯 Score Max : {{ defi.scoreMax }}</span>
+      <button class="add-testcase-btn" (click)="addTestCase(defi.id_defi)">
+        Ajouter Test_case
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- Template si aucun défi -->
+  <ng-template #noChallenges>
+    <div class="no-data">
+      Aucun défi disponible pour ce hackathon.
+    </div>
+  </ng-template>
+
+</div>
+
+</div>

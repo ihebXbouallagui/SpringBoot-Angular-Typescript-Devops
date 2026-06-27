@@ -1,0 +1,63 @@
+import { Routes } from '@angular/router';
+import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { JobOffersComponent } from './features/job-offers/job-offers.component';
+import { AddJobOfferComponent } from './features/job-offers/add-job-offer.component';
+import { EditJobOfferComponent } from './features/job-offers/edit-job-offer.component';
+import { ViewJobOfferComponent } from './features/job-offers/view-job-offer.component';
+import { CompanyComponent } from './features/job-offers/company.component';
+import { AddCompanyComponent } from './features/job-offers/add-company.component';
+import { EditCompanyComponent } from './features/job-offers/edit-company.component';
+import { PostulationsComponent } from './features/postulations/postulations.component';
+import { ViewPostulationComponent } from './features/postulations/view-postulation.component';
+import { UserComponent } from './features/user/user.component';
+import { CoursesComponent } from './features/courses/courses.component';
+import { CertificationsComponent } from './features/certifications/certifications.component';
+import { HackathonComponent } from './features/hackathon/hackathon.component';
+import { PacksCommunicationComponent } from './features/packs-communication/packs-communication.component';
+import { TrainingPackListComponent } from './features/training-packs/training-pack-list.component';
+import { TrainingPackFormComponent } from './features/training-packs/training-pack-form.component';
+import { CommunicationManagementComponent } from './features/communication-management/communication-management.component';
+import { BlogTicketsComponent } from './features/blog-tickets/blog-tickets.component';
+import { SuggestionsListComponent } from './features/suggestions/components/suggestions-list/suggestions-list.component';
+import { ReviewsListComponent } from './features/courses/components/reviews-list/reviews-list.component';
+import { PortfolioManagementComponent } from './features/portfolio/portfolio-management/portfolio-management.component';
+import { ManualPortfolioFormComponent } from './features/portfolio/manual-portfolio-form/manual-portfolio-form.component';
+import { AddHackathonComponent } from './features/hackathon/add-hackathon/add-hackathon.component';
+import { HackathonDetailsComponent } from './features/hackathon/hackathon-details/hackathon-details.component';
+import { Create } from './features/hackathon/create/create';
+import { IdeComponent } from './features/hackathon/ide/ide';
+import { BlogAdminComponent } from './features/blog-tickets/blog-admin.component';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'dashboard', component: DashboardComponent },
+  { path: 'job-offers', component: JobOffersComponent },
+  { path: 'job-offers/add', component: AddJobOfferComponent },
+  { path: 'job-offers/edit/:id', component: EditJobOfferComponent },
+  { path: 'job-offers/view/:id', component: ViewJobOfferComponent },
+  { path: 'companies', component: CompanyComponent },
+  { path: 'job-offers/add-company', component: AddCompanyComponent },
+  { path: 'job-offers/edit-company/:id', component: EditCompanyComponent },
+  { path: 'postulations', component: PostulationsComponent },
+  { path: 'postulations/view/:id', component: ViewPostulationComponent },
+  { path: 'users', component: UserComponent },
+  { path: 'courses', component: CoursesComponent },
+  { path: 'certifications', component: CertificationsComponent },
+  { path: 'hackathon', component: HackathonComponent },
+  { path: 'packs', component: PacksCommunicationComponent },
+  { path: 'training-packs', component: TrainingPackListComponent },
+  { path: 'training-packs/new', component: TrainingPackFormComponent },
+  { path: 'training-packs/:id/edit', component: TrainingPackFormComponent },
+  { path: 'communications', component: CommunicationManagementComponent },
+  { path: 'blog', component: BlogAdminComponent },
+  { path: 'tickets', component: BlogTicketsComponent },
+  { path: 'suggestions', component: SuggestionsListComponent },
+  { path: 'reviews', component: ReviewsListComponent },
+  { path: 'portfolio', component: PortfolioManagementComponent },
+  { path: 'portfolio/create', component: ManualPortfolioFormComponent },
+  { path: 'add-hackathon', component: AddHackathonComponent },
+  { path: 'edit-hackathon/:id', component: AddHackathonComponent },
+  { path: 'hackathon/:id', component: HackathonDetailsComponent },
+  { path: 'create', component: Create },
+  { path: 'ide', component: IdeComponent },
+];

@@ -1,0 +1,78 @@
+<!-- src/main/resources/templates/email/approved.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Suggestion approuvée !</title>
+    <style>
+        /* Styles de base identiques au template confirmation */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f4f7fb; padding: 20px; }
+        .email-container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #059669 0%, #10b981 100%); padding: 40px 30px; text-align: center; }
+        .logo { width: 120px; margin-bottom: 20px; }
+        .header h1 { color: white; font-size: 28px; margin-bottom: 10px; }
+        .header p { color: rgba(255,255,255,0.9); }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 18px; color: #0f172a; margin-bottom: 20px; font-weight: 600; }
+        .badge-approved { background: #d1fae5; color: #065f46; padding: 8px 20px; border-radius: 30px; display: inline-block; font-weight: bold; margin: 20px 0; }
+        .admin-comment { background: #f0fdf4; border-left: 4px solid #10b981; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .admin-comment strong { color: #065f46; }
+        .info-box { background: #f0f9ff; border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .info-box h4 { color: #0369a1; margin-bottom: 10px; }
+        .info-box ul { list-style: none; padding: 0; }
+        .info-box li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .info-box li:before { content: "✓"; color: #10b981; font-weight: bold; }
+        .btn { display: inline-block; background: #10b981; color: white; text-decoration: none; padding: 12px 30px; border-radius: 30px; font-weight: 600; }
+        .footer { background: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0; color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <img src="https://ez-learning.com/assets/images/email/logo-ez.png" alt="EZ-Learning" class="logo">
+        <h1>🎉 Excellente nouvelle !</h1>
+        <p>Votre suggestion a été approuvée</p>
+    </div>
+
+    <div class="content">
+        <div class="greeting">
+            Bonjour <span th:text="${clientName}">Client</span>,
+        </div>
+
+        <div class="badge-approved">✓ APPROUVÉE</div>
+
+        <p style="font-size: 18px; margin: 20px 0;">
+            Nous sommes ravis de vous annoncer que votre suggestion pour la formation
+            <strong th:text="${suggestionTitle}">"Titre formation"</strong>
+            a été <span style="color: #059669;">approuvée</span> !
+        </p>
+
+        <div class="admin-comment" th:if="${adminComment != null}">
+            <strong>💬 Commentaire de notre équipe :</strong>
+            <p style="margin-top: 10px;" th:text="${adminComment}">Commentaire admin</p>
+        </div>
+
+        <div class="info-box">
+            <h4>📅 Prochaines étapes</h4>
+            <ul>
+                <li>Notre équipe va commencer la création de la formation</li>
+                <li>Vous recevrez un email lors de son lancement</li>
+                <li>Vous bénéficierez d'un accès prioritaire</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="https://ez-learning.com/courses" class="btn">
+                Voir les formations disponibles
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        Merci de contribuer à l'amélioration d'EZ-Learning !<br>
+        <small>Votre idée va bientôt devenir réalité.</small>
+    </div>
+</div>
+</body>
+</html>

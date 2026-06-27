@@ -1,0 +1,77 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+      <i class="fas fa-file-alt me-2"></i>
+      Gestion des Postulations
+    </h2>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Postulations Table -->
+  <div class="card shadow-sm" *ngIf="!loading">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Candidat</th>
+              <th>Offre d'emploi</th>
+              <th>Entreprise</th>
+              <th>Date de postulation</th>
+              <th>CV</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let postulation of postulations">
+              <td>{{ postulation.idPostulation }}</td>
+              <td>
+                <strong>{{ postulation.nameEtudiantP }}</strong>
+              </td>
+              <td>{{ postulation.jobOfferName }}</td>
+              <td>
+                <span class="badge bg-info">{{ postulation.companyName }}</span>
+              </td>
+              <td>{{ formatDate(postulation.datePostulation) }}</td>
+              <td>
+                <a [href]="postulation.cvEtudiantP" target="_blank" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-file-pdf"></i> Voir CV
+                </a>
+              </td>
+              <td class="text-center">
+                <div class="btn-group" role="group">
+                  <button 
+                    class="btn btn-sm btn-info"
+                    (click)="viewDetails(postulation)"
+                    title="Voir détails">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button 
+                    class="btn btn-sm btn-danger"
+                    (click)="deletePostulation(postulation.idPostulation)"
+                    title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div class="text-center py-5" *ngIf="postulations.length === 0">
+          <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+          <h5 class="text-muted">Aucune postulation trouvée</h5>
+          <p class="text-muted">Les postulations apparaîtront ici une fois soumises.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

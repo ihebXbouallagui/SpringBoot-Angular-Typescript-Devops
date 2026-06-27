@@ -1,0 +1,184 @@
+<section class="form-container animate-fade-in">
+  
+  <div class="form-header">
+    <h2>Création Manuelle de Portfolio</h2>
+    <p>Ajouter manuellement un certificat au portfolio d'un apprenant sans passer par la synchronisation automatique.</p>
+  </div>
+
+  <div class="notification-area">
+    <!-- Success State -->
+    <div class="alert alert--success animate-slide-up" *ngIf="success">
+      <i class="bi bi-check-circle-fill"></i>
+      <div>
+        <strong>Entrée créée avec succès !</strong> Redirection vers la gestion portfolio...
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="alert alert--error animate-slide-up" *ngIf="error">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div>
+        <strong>Erreur : </strong> {{ error }}
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="premium-form-card" novalidate>
+    
+    <!-- Section 1: Learner Identity -->
+    <div class="form-section">
+      <h3 class="section-title"><i class="bi bi-person-badge"></i> Identité de l'Apprenant</h3>
+      
+      <div class="form-grid">
+        <div class="form-group" [class.has-error]="fieldError('learnerId')">
+          <label for="learnerId">Learner ID <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-hash"></i>
+            <input id="learnerId" type="number" formControlName="learnerId" placeholder="Ex: 42" class="pm-input" min="1" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('learnerId')">{{ fieldError('learnerId') }}</span>
+        </div>
+        
+        <div class="form-group" [class.has-error]="fieldError('learnerName')">
+          <label for="learnerName">Nom Complet <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-person-fill"></i>
+            <input id="learnerName" type="text" formControlName="learnerName" placeholder="Ex: Mohamed Ben Ali" class="pm-input" maxlength="100" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('learnerName')">{{ fieldError('learnerName') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Certificate Source -->
+    <div class="form-section">
+      <h3 class="section-title"><i class="bi bi-patch-check"></i> Données Source du Certificat</h3>
+      
+      <div class="form-grid">
+        <div class="form-group" [class.has-error]="fieldError('certificateId')">
+          <label for="certificateId">ID Certificat <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-upc-scan"></i>
+            <input id="certificateId" type="number" formControlName="certificateId" placeholder="Ex: 1001" class="pm-input" min="1" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('certificateId')">{{ fieldError('certificateId') }}</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="fieldError('issueDate')">
+          <label for="issueDate">Date d'Émission <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-calendar-event"></i>
+            <input id="issueDate" type="date" formControlName="issueDate" class="pm-input" [max]="today" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('issueDate')">{{ fieldError('issueDate') }}</span>
+        </div>
+
+        <div class="form-group col-span-2" [class.has-error]="fieldError('certificateTitle')">
+          <label for="certificateTitle">Titre de la Certification <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-award"></i>
+            <input id="certificateTitle" type="text" formControlName="certificateTitle" placeholder="Ex: Développeur Cloud Avancé" class="pm-input" maxlength="200" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('certificateTitle')">{{ fieldError('certificateTitle') }}</span>
+        </div>
+
+        <div class="form-group col-span-2" [class.has-error]="fieldError('courseTitle')">
+          <label for="courseTitle">Titre du Cours <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-journal-text"></i>
+            <input id="courseTitle" type="text" formControlName="courseTitle" placeholder="Ex: Architecture Microservices" class="pm-input" maxlength="200" />
+          </div>
+          <span class="error-text" *ngIf="fieldError('courseTitle')">{{ fieldError('courseTitle') }}</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="fieldError('certificateStatus')">
+          <label for="certificateStatus">Statut Officiel <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <i class="bi bi-shield-check"></i>
+            <select id="certificateStatus" formControlName="certificateStatus" class="pm-input">
+              <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <span class="error-text" *ngIf="fieldError('certificateStatus')">{{ fieldError('certificateStatus') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Portfolio Metadata -->
+    <div class="form-section">
+      <h3 class="section-title"><i class="bi bi-sliders"></i> Paramètres Portfolio</h3>
+      
+      <div class="form-grid">
+        <div class="form-group" [class.has-error]="fieldError('visibility')">
+          <label for="visibility">Visibilité initial <span class="required">*</span></label>
+          <div class="input-wrapper">
+             <i class="bi" [ngClass]="form.get('visibility')?.value === 'PUBLIC' ? 'bi-globe' : 'bi-lock-fill'"></i>
+            <select id="visibility" formControlName="visibility" class="pm-input">
+              <option *ngFor="let v of visibilityOptions" [value]="v">{{ v }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mise en Avant (Favori)</label>
+          <div class="toggle-group">
+            <span class="hint-text"><i class="bi bi-info-circle"></i> Nécessite le statut PUBLIC</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="featuredToggle" formControlName="featured" [disabled]="form.get('visibility')?.value !== 'PUBLIC'" />
+              <label for="featuredToggle" class="switch-label"></label>
+              <span class="toggle-state">{{ form.get('featured')?.value ? 'OUI' : 'NON' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-span-2" [class.has-error]="fieldError('skills')">
+          <label for="skills">Compétences clés associées</label>
+          <div class="input-wrapper" style="align-items:flex-start">
+            <i class="bi bi-lightning-charge" style="top:1.25rem"></i>
+            <textarea id="skills" formControlName="skills" placeholder="Java, Spring Boot, Angular, CI/CD..." class="pm-input"></textarea>
+          </div>
+          <span class="hint-text">Séparez les compétences par des virgules pour générer les tags.</span>
+        </div>
+      </div>
+    </div>
+    <!-- Section 4: Rating & Review -->
+    <div class="form-section">
+      <h3 class="section-title"><i class="bi bi-star-half"></i> Avis et Note Initiale</h3>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Note (1 à 5 stars)</label>
+          <div class="star-rating-input">
+            <i class="bi" 
+               *ngFor="let s of [1,2,3,4,5]" 
+               [ngClass]="(form.get('ratingValue')?.value || 0) >= s ? 'bi-star-fill active' : 'bi-star'"
+               (click)="form.get('ratingValue')?.setValue(s)"></i>
+            <span class="rating-label" *ngIf="form.get('ratingValue')?.value">{{ form.get('ratingValue')?.value }} / 5</span>
+          </div>
+        </div>
+
+        <div class="form-group col-span-2">
+          <label for="reviewComment">Commentaire / Avis</label>
+          <div class="input-wrapper">
+            <i class="bi bi-chat-left-text"></i>
+            <input id="reviewComment" type="text" formControlName="reviewComment" 
+                   placeholder="Ex: Excellent travail sur ce module." class="pm-input" maxlength="1000" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="pm-btn pm-btn--ghost" (click)="onCancel()" [disabled]="loading">
+        Annuler
+      </button>
+      <button type="submit" class="pm-btn pm-btn--primary" [disabled]="loading">
+        <i class="bi bi-check-lg" *ngIf="!loading"></i>
+        <div class="spinner" *ngIf="loading" style="width: 20px; height: 20px; border-width: 2px; margin-bottom: 0;"></div>
+        {{ loading ? 'Création en cours...' : 'Créer l\'entrée Portfolio' }}
+      </button>
+    </div>
+
+  </form>
+</section>

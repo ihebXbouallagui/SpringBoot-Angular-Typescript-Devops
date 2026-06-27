@@ -1,0 +1,154 @@
+<!-- Floating Button -->
+<button 
+  class="floating-comm-btn"
+  (click)="openModal()"
+  title="Nouvelle conversation">
+  <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+          d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+  </svg>
+  <span class="btn-text">Nouvelle conversation</span>
+</button>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="modal-header">
+      <div class="modal-title-section">
+        <div class="modal-icon">💬</div>
+        <h2>Nouvelle Conversation</h2>
+      </div>
+      <button class="close-btn" (click)="closeModal()" title="Fermer">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+      <p class="modal-description">
+        Envoyez un message à l'équipe EZ-Learning. Votre message sera visible dans le back office.
+      </p>
+
+      <!-- Success Message -->
+      <div class="alert alert-success" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <!-- Error Message -->
+      <div class="alert alert-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Form -->
+      <form class="comm-form" (ngSubmit)="submitCommunication()">
+        <!-- Sender Name -->
+        <div class="form-group">
+          <label for="senderName">
+            Votre nom <span class="required">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="senderName"
+            [(ngModel)]="formData.senderName"
+            name="senderName"
+            placeholder="Ex: Jean Dupont"
+            [class.invalid]="(formData?.senderName?.length ?? 0) > 0 && (formData?.senderName?.length ?? 0) < 2"
+            required>
+          <div class="char-count">
+            {{ formData?.senderName?.length ?? 0 }} / 100 caractères (min: 2)
+          </div>
+        </div>
+
+        <!-- Sender Email -->
+        <div class="form-group">
+          <label for="senderEmail">
+            Votre email <span class="optional">(optionnel)</span>
+          </label>
+          <input 
+            type="email" 
+            id="senderEmail"
+            [(ngModel)]="formData.senderEmail"
+            name="senderEmail"
+            placeholder="Ex: jean.dupont@example.com"
+            [class.invalid]="formData?.senderEmail && !isValidEmail(formData.senderEmail ?? '')">
+          <div class="char-count" *ngIf="formData?.senderEmail && !isValidEmail(formData.senderEmail ?? '')">
+            ⚠️ Format d'email invalide
+          </div>
+        </div>
+
+        <!-- Subject -->
+        <div class="form-group">
+          <label for="subject">
+            Sujet <span class="required">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="subject"
+            [(ngModel)]="formData.subject"
+            name="subject"
+            placeholder="Ex: Question sur les formations"
+            [class.invalid]="(formData?.subject?.length ?? 0) > 0 && (formData?.subject?.length ?? 0) < 3"
+            maxlength="100"
+            required>
+          <div class="char-count">
+            {{ formData?.subject?.length ?? 0 }} / 100 caractères (min: 3)
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="form-group">
+          <label for="message">
+            Message <span class="required">*</span>
+          </label>
+          <textarea 
+            id="message"
+            [(ngModel)]="formData.message"
+            name="message"
+            placeholder="Écrivez votre message ici..."
+            rows="6"
+            [class.invalid]="(formData?.message?.length ?? 0) > 0 && (formData?.message?.length ?? 0) < 10"
+            maxlength="500"
+            required></textarea>
+          <div class="char-count">
+            {{ formData?.message?.length ?? 0 }} / 500 caractères (min: 10)
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div class="form-group">
+          <label for="type">Type de message</label>
+          <select 
+            id="type"
+            [(ngModel)]="formData.type"
+            name="type"
+            class="form-select">
+            <option value="MESSAGE">💬 Message</option>
+            <option value="ANNOUNCE">📢 Annonce</option>
+            <option value="ALERT">🚨 Alerte</option>
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit"
+          class="submit-btn"
+          [disabled]="!isFormValid() || isSubmitting">
+          <span *ngIf="!isSubmitting">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+            Envoyer le message
+          </span>
+          <span *ngIf="isSubmitting" class="spinner-container">
+            <span class="spinner"></span>
+            Envoi en cours...
+          </span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

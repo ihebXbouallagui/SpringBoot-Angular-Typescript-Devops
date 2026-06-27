@@ -1,0 +1,129 @@
+<div class="reviews-section-accordion">
+  <!-- Accordion Header -->
+  <div class="reviews-header" (click)="toggleCollapse()">
+    <div class="header-left">
+      <div class="icon-circle">
+        <i class="fas fa-comments"></i>
+      </div>
+      <h3>Avis sur la formation ({{ reviews.length }})</h3>
+    </div>
+    <div class="header-right">
+       <span class="chevron">{{ isCollapsed ? '▶' : '▼' }}</span>
+    </div>
+  </div>
+
+  <!-- Accordion Body -->
+  <div class="reviews-body" *ngIf="!isCollapsed">
+    <!-- Average Rating Header -->
+    <div class="average-container" *ngIf="reviews.length > 0">
+      <div class="big-score">{{ averageRating | number:'1.1-1' }}</div>
+      <div class="stars-meta">
+        <div class="stars-row">
+          <i class="fas fa-star" *ngFor="let s of getStars(Math.round(averageRating))"></i>
+          <i class="far fa-star" *ngFor="let s of getEmptyStars(Math.round(averageRating))"></i>
+        </div>
+        <span class="reviews-count">{{ averageRating | number:'1.1-1' }} / 5.0 ({{ reviews.length }} avis)</span>
+      </div>
+    </div>
+
+    <!-- Review List -->
+    <div class="reviews-list">
+      <div *ngFor="let review of reviews" class="review-card">
+        <div class="review-header">
+          <div class="reviewer-info">
+            <div class="avatar">{{ review.studentName.charAt(0) }}</div>
+            <div class="name-date">
+              <div class="name-badge">
+                <h4>{{ review.studentName }}</h4>
+                <span *ngIf="review.hasTopReviewerBadge" class="top-reviewer-badge" title="Expert local - Plus de 5 likes accumulés">
+                  <i class="fas fa-certificate"></i> Top Évaluateur
+                </span>
+              </div>
+              <span>Le {{ review.createdAt | date:'longDate' }}</span>
+            </div>
+          </div>
+          <div class="rating-stars">
+            <i class="fas fa-star" *ngFor="let s of getStars(review.rating)"></i>
+            <i class="far fa-star" *ngFor="let s of getEmptyStars(review.rating)"></i>
+          </div>
+        </div>
+        <div class="comment-body">
+          <p class="review-text">{{ review.comment }}</p>
+          
+          <div class="review-actions">
+            <button class="btn-like" (click)="onLike(review)" [class.liked]="review.likes && review.likes > 0">
+              <i class="fa-heart" [ngClass]="review.likes && review.likes > 0 ? 'fas' : 'far'"></i>
+              <span class="likes-count">{{ review.likes || 0 }}</span>
+            </button>
+            
+            <button class="btn-dislike" (click)="onDislike(review)" [class.disliked]="review.dislikes && review.dislikes > 0">
+              <i class="fa-thumbs-down" [ngClass]="review.dislikes && review.dislikes > 0 ? 'fas' : 'far'"></i>
+              <span class="dislikes-count">{{ review.dislikes || 0 }}</span>
+            </button>
+
+            <button class="btn-reply" (click)="onReply(review)">
+              <i class="fas fa-reply"></i> Répondre
+            </button>
+          </div>
+
+          <!-- Inline Reply Form -->
+          <div *ngIf="replyingToId === review.id" class="reply-form-inline">
+            <textarea [(ngModel)]="tempReply" class="form-control" rows="2" placeholder="Votre réponse..."></textarea>
+            <div class="reply-actions-row">
+              <button (click)="cancelReply()" class="btn-cancel-mini">Annuler</button>
+              <button (click)="submitReply(review)" class="btn-submit-mini">Envoyer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Reply Display -->
+        <div *ngIf="review.reponse" class="admin-reply-box">
+          <div class="reply-badge">
+            <i class="fas fa-reply-all"></i> Réponse de l'administrateur
+          </div>
+          <p class="reply-text">{{ review.reponse }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="reviews.length === 0" class="no-reviews">
+        <i class="fas fa-comments fs-1 mb-3 d-block"></i>
+        <p>Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+      </div>
+    </div>
+
+    <!-- Add Review Form -->
+    <div class="add-review-form">
+      <h4><i class="fas fa-pen-nib"></i> Partagez votre expérience</h4>
+      
+      <div class="form-body">
+        <div class="form-group">
+          <label>Votre Nom Complet</label>
+          <input type="text" [(ngModel)]="newReview.studentName" class="form-control" placeholder="Entrez votre nom">
+        </div>
+
+        <div class="form-group">
+          <label>Votre Note</label>
+          <div class="star-rating-selector">
+            <i class="fa-star" [ngClass]="newReview.rating >= star ? 'fas active' : 'far'" 
+               *ngFor="let star of [1,2,3,4,5]" (click)="setRating(star)"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Que pensez-vous de ce cours ?</label>
+          <textarea [(ngModel)]="newReview.comment" class="form-control" rows="4" placeholder="Votre commentaire..."></textarea>
+        </div>
+
+        <div class="action-row">
+          <p *ngIf="successMessage" class="status-msg success"><i class="fas fa-check-circle"></i> {{ successMessage }}</p>
+          <p *ngIf="errorMessage" class="status-msg error"><i class="fas fa-exclamation-circle"></i> {{ errorMessage }}</p>
+
+          <button (click)="submitReview()" class="btn-submit" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Envoyer mon avis <i class="fas fa-paper-plane ms-2"></i></span>
+            <span *ngIf="isSubmitting">Envoi en cours... <i class="fas fa-spinner fa-spin ms-2"></i></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

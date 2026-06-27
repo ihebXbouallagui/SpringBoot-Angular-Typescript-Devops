@@ -1,0 +1,487 @@
+<div class="tickets-admin">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="title-wrap">
+        <div class="title-icon">
+          <i class="fas fa-ticket"></i>
+        </div>
+        <div class="title-text">
+          <h1>Tickets</h1>
+          <p>Backoffice • Manage support requests (Jira-like board)</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="btn btn-primary" (click)="onCreateTicket()">
+          <i class="fas fa-plus"></i>
+          New Ticket
+        </button>
+
+        <div class="segmented">
+          <button class="seg-btn" [class.active]="viewMode === 'board'" (click)="viewMode = 'board'">
+            <i class="fas fa-table-columns"></i>
+            Board
+          </button>
+          <button class="seg-btn" [class.active]="viewMode === 'list'" (click)="viewMode = 'list'">
+            <i class="fas fa-list"></i>
+            List
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="filters">
+        <div class="search">
+          <i class="fas fa-magnifying-glass"></i>
+          <input
+            type="text"
+            placeholder="Search by key, title, description..."
+            [(ngModel)]="search"
+          />
+          <button class="clear" *ngIf="search" (click)="search=''">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="select">
+          <label>Type</label>
+          <select [(ngModel)]="selectedType">
+            <option value="ALL">All</option>
+            <option *ngFor="let t of allTypes" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+
+        <div class="select">
+          <label>Priority</label>
+          <select [(ngModel)]="selectedPriority">
+            <option value="ALL">All</option>
+            <option *ngFor="let p of allPriorities" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="empty-col" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Loading...</p>
+  </div>
+
+  <div class="empty-col" *ngIf="!loading && errorMsg">
+    <i class="fas fa-triangle-exclamation"></i>
+    <p>{{ errorMsg }}</p>
+    <button class="btn btn-primary" (click)="loadTickets()">
+      <i class="fas fa-rotate-right"></i>
+      Retry
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" *ngIf="!loading">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <i class="fas fa-ticket"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ totalTickets }}</h3>
+        <p>Total Tickets</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon open">
+        <i class="fas fa-circle-dot"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ countByStatus(STATUS.OPEN) }}</h3>
+        <p>To Do</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon progress">
+        <i class="fas fa-spinner"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ countByStatus(STATUS.IN_PROGRESS) }}</h3>
+        <p>In Progress</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon critical">
+        <i class="fas fa-triangle-exclamation"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ countCritical() }}</h3>
+        <p>Critical</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon unassigned">
+        <i class="fas fa-user-slash"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ countUnassigned() }}</h3>
+        <p>Unassigned</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Board -->
+  <div class="board" *ngIf="viewMode === 'board' && !loading && !errorMsg">
+    <div class="board-col" *ngFor="let col of columns">
+      <div class="col-header">
+        <div class="col-title">
+          <i [class]="col.icon"></i>
+          <span>{{ col.label }}</span>
+          <span class="col-count">{{ countByStatus(col.key) }}</span>
+        </div>
+        <button class="col-action" title="More">
+          <i class="fas fa-ellipsis"></i>
+        </button>
+      </div>
+
+      <div class="col-body">
+        <div class="ticket-card" *ngFor="let t of ticketsInColumn(col.key)">
+          <div class="card-top">
+            <span class="key">{{ t.ticketKey }}</span>
+            <span class="badge" [class]="priorityClass(t.ticketPriority)">
+              {{ t.ticketPriority }}
+            </span>
+          </div>
+
+          <div class="card-title" (click)="onOpenTicket(t)">
+            {{ t.title }}
+          </div>
+
+          <div class="card-meta">
+            <span class="meta">
+              <i [class]="typeIcon(t.ticketType)"></i>
+              {{ t.ticketType }}
+            </span>
+
+            <span class="meta">
+              <i class="fas fa-message"></i>
+              {{ getCommentsCount(t) }}
+            </span>
+
+            <span class="meta">
+              <i class="fas fa-user"></i>
+              <span *ngIf="t.assignedToId; else unassigned">#{{ t.assignedToId }}</span>
+              <ng-template #unassigned>
+                <span class="muted">Unassigned</span>
+              </ng-template>
+            </span>
+          </div>
+
+          <p class="card-desc">{{ t.description }}</p>
+
+          <div class="card-footer">
+            <span class="pill" [class]="statusPillClass(t.ticketStatus)">
+              {{ t.ticketStatus }}
+            </span>
+
+            <div class="actions">
+              <button class="icon-btn" title="Edit" (click)="onEditTicket(t)">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button class="icon-btn danger" title="Delete" (click)="deleteTicket(t)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-col" *ngIf="ticketsInColumn(col.key).length === 0">
+          <i class="fas fa-inbox"></i>
+          <p>No tickets</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="list" *ngIf="viewMode === 'list' && !loading && !errorMsg">
+    <div class="list-header">
+      <div class="lh key">Key</div>
+      <div class="lh title">Title</div>
+      <div class="lh type">Type</div>
+      <div class="lh priority">Priority</div>
+      <div class="lh status">Status</div>
+      <div class="lh assignee">Assignee</div>
+      <div class="lh actions">Actions</div>
+    </div>
+
+    <div class="list-row" *ngFor="let t of filteredTickets">
+      <div class="cell key">{{ t.ticketKey }}</div>
+
+      <div class="cell title">
+        <div class="title-main" (click)="onOpenTicket(t)">{{ t.title }}</div>
+        <div class="title-sub">
+          <span class="muted">Created by #{{ t.createdById }}</span>
+          <span class="dot">•</span>
+          <span class="muted">Updated {{ t.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          <span class="dot">•</span>
+          <span class="muted"><i class="fas fa-message"></i> {{ getCommentsCount(t) }}</span>
+        </div>
+      </div>
+
+      <div class="cell type">
+        <span class="chip">
+          <i [class]="typeIcon(t.ticketType)"></i>
+          {{ t.ticketType }}
+        </span>
+      </div>
+
+      <div class="cell priority">
+        <span class="badge" [class]="priorityClass(t.ticketPriority)">{{ t.ticketPriority }}</span>
+      </div>
+
+      <div class="cell status">
+        <span class="pill" [class]="statusPillClass(t.ticketStatus)">{{ t.ticketStatus }}</span>
+      </div>
+
+      <div class="cell assignee">
+        <span *ngIf="t.assignedToId; else na">#{{ t.assignedToId }}</span>
+        <ng-template #na><span class="muted">Unassigned</span></ng-template>
+      </div>
+
+      <div class="cell actions">
+        <button class="btn-sm" (click)="onEditTicket(t)">
+          <i class="fas fa-pen"></i> Edit
+        </button>
+        <button class="btn-sm danger" (click)="deleteTicket(t)">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredTickets.length === 0">
+      <i class="fas fa-ticket"></i>
+      <h3>No tickets found</h3>
+      <p>Try adjusting filters or create a new ticket.</p>
+      <button class="btn btn-primary" (click)="onCreateTicket()">
+        <i class="fas fa-plus"></i> New Ticket
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CREATE MODAL ===================== -->
+<div class="modal-backdrop" *ngIf="modalCreate" (click)="closeCreate()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus"></i> New Ticket</h3>
+      <button class="icon-x" (click)="closeCreate()">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p class="hint hint-error" *ngIf="errorMsg">
+        <i class="fas fa-triangle-exclamation"></i>
+        {{ errorMsg }}
+      </p>
+      <div class="form-grid">
+        <div class="field" [class.has-error]="submitted && !createModel.title.trim()">
+          <label>Title <span class="required">*</span></label>
+          <input [(ngModel)]="createModel.title" placeholder="Short summary..." maxlength="100" />
+          <span class="error-msg" *ngIf="submitted && !createModel.title.trim()">
+            <i class="fas fa-circle-exclamation"></i> Title is required (min 3 chars)
+          </span>
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <select [(ngModel)]="createModel.ticketType">
+            <option *ngFor="let t of allTypes" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+        <div class="field full" [class.has-error]="submitted && !createModel.description.trim()">
+          <label>Description <span class="required">*</span></label>
+          <textarea [(ngModel)]="createModel.description" rows="5" placeholder="Describe the issue..." maxlength="1000"></textarea>
+          <div class="field-footer">
+            <span class="error-msg" *ngIf="submitted && !createModel.description.trim()">
+              <i class="fas fa-circle-exclamation"></i> Description is required
+            </span>
+            <span class="char-count">{{ createModel.description.length }}/1000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeCreate()">Cancel</button>
+      <button class="btn btn-primary" (click)="submitCreate()">
+        <i class="fas fa-check"></i> Create
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EDIT MODAL ===================== -->
+<div class="modal-backdrop" *ngIf="modalEdit && selectedTicket" (click)="closeEdit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+    <h3><i class="fas fa-pen"></i> Edit Ticket {{ selectedTicket.ticketKey }}</h3>
+    <button class="icon-x" (click)="closeEdit()"><i class="fas fa-xmark"></i></button>
+  </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+      <div class="field">
+        <label>Title</label>
+        <input [(ngModel)]="editModel.title" />
+      </div>
+
+      <div class="field">
+        <label>Assignee (User ID)</label>
+        <input type="number" [(ngModel)]="editModel.assignedToId" />
+      </div>
+
+
+
+        <div class="field full">
+        <label>Description</label>
+        <textarea [(ngModel)]="editModel.description" rows="5"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeEdit()">Cancel</button>
+      <button class="btn btn-primary" (click)="updateTicket()">
+        <i class="fas fa-check"></i> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAILS MODAL ===================== -->
+<div class="modal-backdrop" *ngIf="modalDetails && selectedTicket" (click)="closeDetails()">
+  <div class="modal-card modal-lg ticket-modal" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header ticket-header">
+      <div class="ticket-title">
+        <div class="key">
+          <i class="fas fa-ticket"></i>
+          <span class="mono">{{ selectedTicket.ticketKey }}</span>
+        </div>
+        <h3 class="title">{{ selectedTicket.title }}</h3>
+      </div>
+
+      <button class="icon-x" (click)="closeDetails()">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body ticket-body">
+
+      <!-- Meta row -->
+      <div class="meta-row">
+        <span class="badge" [class]="priorityClass(selectedTicket.ticketPriority)">
+          {{ selectedTicket.ticketPriority }}
+        </span>
+
+        <span class="pill" [class]="statusPillClass(selectedTicket.ticketStatus)">
+          {{ selectedTicket.ticketStatus }}
+        </span>
+
+        <span class="chip">
+          <i [class]="typeIcon(selectedTicket.ticketType)"></i>
+          {{ selectedTicket.ticketType }}
+        </span>
+
+        <span class="meta">
+          <i class="fas fa-user"></i> Created by <b>#{{ selectedTicket.createdById }}</b>
+        </span>
+
+        <span class="meta">
+          <i class="fas fa-user-check"></i>
+          Assignee:
+          <b *ngIf="selectedTicket.assignedToId; else unAsg">#{{ selectedTicket.assignedToId }}</b>
+          <ng-template #unAsg><span class="muted">Unassigned</span></ng-template>
+        </span>
+      </div>
+
+      <!-- Description -->
+      <div class="section">
+        <div class="section-title">
+          <i class="fas fa-align-left"></i>
+          Description
+        </div>
+        <p class="desc">{{ selectedTicket.description }}</p>
+      </div>
+
+      <!-- Comments -->
+      <div class="section comments-section">
+        <div class="section-title">
+          <i class="fas fa-message"></i>
+          Comments <span class="count">({{ selectedTicket.comments?.length || 0 }})</span>
+        </div>
+
+        <!-- list (scrollable) -->
+        <div class="comments-list" *ngIf="(selectedTicket.comments?.length || 0) > 0; else emptyComments">
+          <div class="comment" *ngFor="let c of selectedTicket.comments">
+            <div class="comment-head">
+              <span class="meta"><i class="fas fa-user"></i> #{{ c.authorId }}</span>
+              <span class="meta"><i class="fas fa-clock"></i> {{ c.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="comment-body">{{ c.message }}</div>
+          </div>
+        </div>
+
+        <ng-template #emptyComments>
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No comments yet</p>
+          </div>
+        </ng-template>
+
+        <!-- Add comment (only) -->
+        <div class="add-comment-box">
+          <div class="add-head">
+            <i class="fas fa-pen"></i>
+            Add a comment
+          </div>
+
+          <div class="add-grid">
+            <div class="field">
+              <label>Change Status (optional)</label>
+              <select [(ngModel)]="commentModel.newStatus">
+                <option value="">No change</option>
+                <option *ngFor="let s of allStatuses" [ngValue]="s">{{ s }}</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label>Message</label>
+              <textarea
+                [(ngModel)]="commentModel.message"
+                rows="3"
+                placeholder="Write a comment..."></textarea>
+            </div>
+          </div>
+
+          <div class="add-actions">
+            <button class="btn btn-primary" [disabled]="loading || !commentModel.message?.trim()" (click)="addComment()">
+              <i class="fas fa-paper-plane"></i>
+              {{ loading ? 'Sending...' : 'Send' }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer ticket-footer">
+      <button class="btn btn-ghost" (click)="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,83 @@
+<div class="card group relative overflow-hidden"
+     (mouseenter)="onMouseEnter($event.currentTarget)"
+     (mouseleave)="onMouseLeave($event.currentTarget)">
+  
+  <!-- Image -->
+  <div class="relative h-48 overflow-hidden">
+    <img [src]="course.imageUrl" 
+         [alt]="course.title"
+         class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+    
+    <!-- Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+    
+    <!-- Badge -->
+    <span class="absolute top-4 right-4 px-3 py-1 bg-primary-600 text-white text-sm 
+                 font-semibold rounded-full shadow-lg">
+      {{ course.price === 0 ? 'Gratuit' : course.price + ' DT' }}
+    </span>
+    
+    <!-- Category -->
+    <span class="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur-sm 
+                 text-gray-800 text-sm font-semibold rounded-full">
+      {{ course.category }}
+    </span>
+  </div>
+
+  <!-- Content -->
+  <div class="p-6">
+    <!-- Level & Duration -->
+    <div class="flex items-center justify-between mb-3">
+      <span class="px-3 py-1 rounded-full text-xs font-semibold {{ getLevelColor(course.level) }}">
+        {{ course.level }}
+      </span>
+      <span class="text-sm text-gray-500">
+        ⏱️ {{ course.duration }}
+      </span>
+    </div>
+
+    <!-- Title -->
+    <h3 class="text-xl font-bold mb-2 group-hover:text-primary-600 transition-colors">
+      {{ course.title }}
+    </h3>
+
+    <!-- Description -->
+    <p class="text-gray-600 mb-4 line-clamp-2">
+      {{ course.description }}
+    </p>
+
+    <!-- Instructor -->
+    <div class="flex items-center mb-4">
+      <img src="https://ui-avatars.com/api/?name={{ course.instructor }}&background=2563eb&color=fff&size=32"
+           [alt]="course.instructor"
+           class="w-8 h-8 rounded-full mr-2">
+      <span class="text-sm text-gray-600">{{ course.instructor }}</span>
+    </div>
+
+    <!-- Rating & Students -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center">
+        <span class="text-yellow-400 mr-1">★</span>
+        <span class="font-semibold">{{ course.rating }}</span>
+        <span class="text-gray-400 mx-2">•</span>
+        <span class="text-gray-600">{{ course.studentsCount }} étudiants</span>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="flex flex-wrap gap-2 mb-4">
+      <span *ngFor="let tag of course.tags" 
+            class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+        #{{ tag }}
+      </span>
+    </div>
+
+    <!-- Button -->
+    <button [routerLink]="['/courses', course.id]"
+            class="w-full btn-primary text-center"
+            (mouseenter)="onButtonHover($event.currentTarget, true)"
+            (mouseleave)="onButtonHover($event.currentTarget, false)">
+      Voir la formation
+    </button>
+  </div>
+</div>

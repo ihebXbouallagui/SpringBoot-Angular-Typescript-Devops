@@ -1,0 +1,95 @@
+// src/app/features/suggestions/components/suggestion-button/suggestion-button.component.scss
+
+// Variables de couleurs (utilisez les mêmes que votre theme)
+$ez-blue: #2563eb;              // Bleu principal
+$ez-blue-light: #3b82f6;         // Bleu clair
+$ez-blue-dark: #1d4ed8;          // Bleu foncé
+$ez-blue-soft: #dbeafe;          // Bleu très clair
+$ez-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+$ez-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+
+.btn-suggest {
+  // Version 1: Gradient bleu (comme le bouton "New Course")
+  background: $ez-gradient;
+  color: white;
+  
+  // Version 2: Bleu uni
+  // background: $ez-blue;
+  
+  // Version 3: Contour bleu avec texte bleu
+  // background: white;
+  // color: $ez-blue;
+  // border: 2px solid $ez-blue;
+  
+  border: none;
+  padding: 12px 24px;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+
+  i {
+    font-size: 1.2rem;
+    animation: pulse 2s infinite;
+    color: white; // Pour version 1 et 2
+    // color: $ez-blue; // Pour version 3 (décommentez)
+  }
+
+  .text {
+    font-size: 1rem;
+  }
+
+  .badge {
+    background: #ffd700;
+    color: #333;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    // Version 1 & 2:
+    background: $ez-gradient-hover;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    
+    // Version 3 (décommentez si utilisé):
+    // background: $ez-blue;
+    // color: white;
+    // i { color: white; }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .btn-suggest {
+    padding: 10px 20px;
+    
+    .text {
+      display: none;
+    }
+    
+    i {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+  }
+}

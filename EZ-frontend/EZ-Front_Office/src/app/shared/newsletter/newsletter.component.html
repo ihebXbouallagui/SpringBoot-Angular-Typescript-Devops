@@ -1,0 +1,55 @@
+<section class="py-20 bg-gradient-to-r from-primary-600 to-primary-800 relative overflow-hidden">
+  <!-- Animated background -->
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-white rounded-full animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-white rounded-full animate-float animation-delay-2000"></div>
+  </div>
+
+  <div class="container-custom relative z-10">
+    <div class="max-w-3xl mx-auto text-center text-white">
+      <div class="newsletter-icon mb-6 inline-block">
+        <span class="text-6xl">📬</span>
+      </div>
+      
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">
+        Restez informé des dernières actualités
+      </h2>
+      
+      <p class="text-xl text-primary-100 mb-8">
+        Recevez nos dernières formations, offres d'emploi et événements directement dans votre boîte mail
+      </p>
+
+      <div class="newsletter-form max-w-md mx-auto">
+        <div class="flex flex-col sm:flex-row gap-4">
+          <input type="email"
+                 [(ngModel)]="email"
+                 placeholder="Votre adresse email"
+                 class="flex-1 px-6 py-3 rounded-lg text-gray-900 
+                        focus:outline-none focus:ring-2 focus:ring-white
+                        transition-all duration-300"
+                 [class.transform-scale-105]="isHovered"
+                 (focus)="onMouseEnter()"
+                 (blur)="onMouseLeave()">
+          
+          <button (click)="subscribe()"
+                  class="px-8 py-3 bg-white text-primary-600 font-semibold 
+                         rounded-lg hover:bg-gray-100 transform hover:scale-105 
+                         transition-all duration-300 hover:shadow-xl"
+                  [disabled]="!email">
+            S'abonner
+          </button>
+        </div>
+
+        <!-- Success message -->
+        <div *ngIf="isSubscribed" 
+             class="mt-4 p-3 bg-green-500 text-white rounded-lg animate-fade-in">
+          ✓ Merci pour votre inscription !
+        </div>
+
+        <p class="mt-4 text-sm text-primary-200">
+          Nous respectons votre vie privée. Désinscription possible à tout moment.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

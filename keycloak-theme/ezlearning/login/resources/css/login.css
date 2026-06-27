@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* RESET ET FORCE LIGHT MODE */
+body {
+    background-color: #f0f4f8 !important; /* Force un fond clair immédiatement */
+    background: url('../img/background.png') no-repeat center center fixed !important;
+    background-size: cover !important;
+    font-family: 'Outfit', sans-serif !important;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Titre principal */
+#kc-header-wrapper {
+    color: #2563eb !important;
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 2px !important;
+    margin-bottom: 2.5rem !important;
+    text-align: center !important;
+    visibility: visible !important;
+    display: block !important;
+}
+
+/* Carte de connexion */
+.login-pf-page .card-pf {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1) !important;
+    padding: 40px !important;
+    max-width: 420px !important;
+    width: 100% !important;
+}
+
+#kc-page-title {
+    color: #1e293b !important;
+    font-size: 1.6rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 1.5rem !important;
+}
+
+/* Inputs */
+.pf-c-form-control {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    color: #1e293b !important;
+    padding: 12px 16px !important;
+}
+
+.pf-c-form-control:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* Bouton Sign In */
+.pf-c-button.pf-m-primary {
+    background: #2563eb !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    padding: 14px !important;
+    color: white !important;
+}
+
+.pf-c-button.pf-m-primary:hover {
+    background: #1d4ed8 !important;
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3) !important;
+}
+
+/* Labels */
+label {
+    color: #475569 !important;
+    font-weight: 600 !important;
+}
+
+/* Inscription */
+#kc-registration {
+    color: #64748b !important;
+    text-align: center !important;
+}
+
+#kc-registration a {
+    color: #2563eb !important;
+    font-weight: 700 !important;
+}

@@ -1,0 +1,8 @@
+select {
+  appearance: auto;
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  cursor: pointer;
+  z-index: 9999;
+  pointer-events: auto;
+}

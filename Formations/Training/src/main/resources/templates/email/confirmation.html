@@ -1,0 +1,278 @@
+<!-- src/main/resources/templates/email/confirmation.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation de suggestion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f7fb;
+            padding: 20px;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            color: #0f172a;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .greeting span {
+            color: #2563eb;
+        }
+        .message {
+            color: #334155;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 4px solid #2563eb;
+        }
+        .card h3 {
+            color: #0f172a;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h3 i {
+            color: #2563eb;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .info-item {
+            margin-bottom: 10px;
+        }
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .info-value {
+            font-size: 15px;
+            color: #0f172a;
+            font-weight: 600;
+        }
+        .badge-pending {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+        .next-steps {
+            background: #eef2ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .next-steps h4 {
+            color: #1e40af;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .next-steps ul {
+            list-style: none;
+            padding: 0;
+        }
+        .next-steps li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        .next-steps li:before {
+            content: "✓";
+            color: #2563eb;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .footer {
+            background: #f8fafc;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+        }
+        .footer-text {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .footer-text a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+        @media (max-width: 600px) {
+            .content { padding: 25px 20px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <!-- Header -->
+    <div class="header">
+        <div style="font-size: 40px; margin-bottom: 10px;">🎓</div>
+        <h1>EZ-Learning</h1>
+        <p>✨ Suggestion reçue !</p>
+        <p style="font-size: 14px; opacity: 0.8;">Merci de contribuer à l'amélioration de notre plateforme</p>
+    </div>
+
+    <!-- Contenu -->
+    <div class="content">
+        <div class="greeting">
+            Bonjour <span th:text="${clientName}">Client</span>,
+        </div>
+
+        <div class="message">
+            Nous avons bien reçu votre suggestion pour la formation :<br>
+            <strong style="color: #2563eb; display: block; margin-top: 10px; font-size: 20px;" th:text="${suggestionTitle}">"Titre formation"</strong>
+            <br>
+            Notre équipe pédagogique va l'étudier avec attention.
+        </div>
+
+        <!-- Récapitulatif -->
+        <div class="card">
+            <h3 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+                📋 Récapitulatif
+            </h3>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Titre</div>
+                    <div class="info-value" th:text="${suggestionTitle}">Titre</div>
+                </div>
+
+                <div class="info-item" th:if="${suggestionLevel != null && !suggestionLevel.isEmpty()}">
+                    <div class="info-label">Niveau</div>
+                    <div class="info-value" th:text="${suggestionLevel}">Niveau</div>
+                </div>
+
+                <div class="info-item" th:if="${suggestionPrice != null}">
+                    <div class="info-label">Prix suggéré</div>
+                    <div class="info-value" th:text="${suggestionPrice} + ' DT'">0 DT</div>
+                </div>
+            </div>
+
+            <div th:if="${suggestionReasons != null && !suggestionReasons.isEmpty()}" style="margin-top: 15px;">
+                <div class="info-label">Votre motivation / Pourquoi cette formation ?</div>
+                <div class="info-value" style="margin-top: 5px; background: white; padding: 10px; border-radius: 8px; font-weight: normal; font-style: italic;" th:text="${suggestionReasons}">Raisons</div>
+            </div>
+
+            <div class="badge-pending">
+                ⏳ Statut : En attente de validation
+            </div>
+        </div>
+
+
+        <!-- Prochaines étapes -->
+        <div class="next-steps">
+            <h4>📌 Prochaines étapes</h4>
+            <ul>
+                <li>Notre équipe examine votre suggestion (1-2 jours ouvrés)</li>
+                <li>Vous recevrez un email dès qu'une décision sera prise</li>
+                <li>Si approuvée, vous serez informé du lancement</li>
+            </ul>
+        </div>
+
+        <!-- Bouton -->
+        <div style="text-align: center;">
+            <a href="https://ez-learning.com/courses" class="btn">
+                Explorer nos formations
+            </a>
+        </div>
+
+        <hr>
+
+        <!-- Message de remerciement -->
+        <div style="text-align: center; color: #64748b; font-style: italic;">
+            Votre contribution est précieuse pour nous aider à créer<br>
+            des formations qui répondent aux besoins de notre communauté.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-text">
+            © 2025 EZ-Learning. Tous droits réservés.<br>
+            <a href="#">Centre d'aide</a> ·
+            <a href="#">Paramètres de notification</a><br>
+            Cet email a été envoyé à <span th:text="${clientEmail}">email@example.com</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!-- src/app/features/courses/components/quiz-list/quiz-list.component.html -->
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="header-icon">
+          <i class="fas fa-question-circle"></i>
+        </div>
+        <h2>Quiz du module: {{ moduleTitle }}</h2>
+        <button class="close-btn" (click)="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="action-bar">
+          <button class="btn-create" (click)="openCreateQuizModal()">
+            <i class="fas fa-plus"></i> Nouveau Quiz
+          </button>
+        </div>
+
+        <div *ngIf="isLoading" class="loader-container">
+          <div class="loader"></div>
+        </div>
+
+        <div *ngIf="error" class="error-message">
+          <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+
+        <div *ngIf="!isLoading && !error" class="quiz-list">
+          <div *ngIf="quizzes.length === 0" class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <p>Aucun quiz pour ce module</p>
+            <button class="btn-create" (click)="openCreateQuizModal()">
+              Créer le premier quiz
+            </button>
+          </div>
+
+          <div *ngFor="let quiz of quizzes" class="quiz-card" [ngClass]="getStatusClass(quiz)">
+            <div class="quiz-header">
+              <div class="quiz-status" [ngClass]="getStatusClass(quiz)">
+                {{ getStatusText(quiz) }}
+              </div>
+              <div class="quiz-actions">
+                <button class="action-btn edit" (click)="openEditQuizModal(quiz)" title="Modifier">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn delete" (click)="deleteQuiz(quiz.id!)" title="Supprimer">
+                  <i class="fas fa-trash"></i>
+                </button>
+                <button *ngIf="!quiz.isPublished" class="action-btn publish" 
+                        (click)="publishQuiz(quiz.id!)" title="Publier">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-body">
+              <h3>{{ quiz.title }}</h3>
+              <p class="quiz-description">{{ quiz.description }}</p>
+
+              <div class="quiz-meta">
+                <span class="meta-item">
+                  <i class="fas fa-question-circle"></i>
+                  {{ getTotalQuestions(quiz) }} questions
+                </span>
+                <span class="meta-item">
+                  <i class="fas fa-star"></i>
+                  Score: {{ quiz.passingScore }}%
+                </span>
+                <span class="meta-item">
+                  <i class="fas fa-redo"></i>
+                  {{ quiz.maxAttempts }} tentatives
+                </span>
+                <span class="meta-item" *ngIf="quiz.timeLimit">
+                  <i class="fas fa-clock"></i>
+                  {{ quiz.timeLimit }} min
+                </span>
+              </div>
+
+              <div class="questions-preview" *ngIf="quiz.questions && quiz.questions.length > 0">
+                <strong>Aperçu des questions:</strong>
+                <ul>
+                  <li *ngFor="let q of quiz.questions.slice(0, 3)">
+                    <i class="fas" [class.fa-circle]="q.type === 'SINGLE_CHOICE'"
+                                 [class.fa-check-square]="q.type === 'MULTIPLE_CHOICE'"
+                                 [class.fa-toggle-on]="q.type === 'TRUE_FALSE'"></i>
+                    {{ q.text | slice:0:50 }}...
+                  </li>
+                  <li *ngIf="quiz.questions.length > 3" class="more">
+                    + {{ quiz.questions.length - 3 }} autres
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-quiz-form
+  *ngIf="showQuizForm"
+  [moduleId]="moduleId"
+  [quiz]="selectedQuiz"
+  [isEditing]="isEditing"
+  (close)="closeQuizForm()">
+</app-quiz-form>

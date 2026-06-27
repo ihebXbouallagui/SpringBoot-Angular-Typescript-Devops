@@ -1,0 +1,490 @@
+<div class="admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="header-icon"><i class="fas fa-newspaper"></i></div>
+      <div>
+        <h1>Blog Management</h1>
+        <p>Full CRUD - Posts, Comments, Reactions, Trending & Sentiment</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" (click)="openCreatePostModal()">
+      <i class="fas fa-plus"></i> New Post
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <i class="fas fa-newspaper"></i>
+      <div><span class="stat-value">{{ totalPosts }}</span><span class="stat-label">Posts</span></div>
+    </div>
+    <div class="stat-card purple">
+      <i class="fas fa-comment"></i>
+      <div><span class="stat-value">{{ totalComments }}</span><span class="stat-label">Comments</span></div>
+    </div>
+    <div class="stat-card orange">
+      <i class="fas fa-heart"></i>
+      <div><span class="stat-value">{{ totalReactions }}</span><span class="stat-label">Reactions</span></div>
+    </div>
+    <div class="stat-card green">
+      <i class="fas fa-face-smile"></i>
+      <div><span class="stat-value">{{ positiveCount }}</span><span class="stat-label">Positive</span></div>
+    </div>
+    <div class="stat-card red">
+      <i class="fas fa-face-frown"></i>
+      <div><span class="stat-value">{{ negativeCount }}</span><span class="stat-label">Negative</span></div>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-banner" *ngIf="errorMsg">
+    <i class="fas fa-triangle-exclamation"></i> {{ errorMsg }}
+    <button (click)="errorMsg = ''"><i class="fas fa-xmark"></i></button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'posts'" (click)="activeTab = 'posts'">
+      <i class="fas fa-newspaper"></i> Posts
+    </button>
+    <button class="tab" [class.active]="activeTab === 'trending'" (click)="activeTab = 'trending'">
+      <i class="fas fa-fire"></i> Trending
+    </button>
+    <button class="tab" [class.active]="activeTab === 'sentiment'" (click)="activeTab = 'sentiment'">
+      <i class="fas fa-brain"></i> Sentiment
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading && !modalViewPost">
+    <i class="fas fa-spinner fa-spin"></i> Loading...
+  </div>
+
+  <!-- Posts Tab -->
+  <div *ngIf="!loading && activeTab === 'posts'">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="sortable" (click)="toggleSort('posts', 'id')">
+            <span class="sort-label">ID <i [class]="getSortIcon('posts', 'id')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'authorId')">
+            <span class="sort-label">Author <i [class]="getSortIcon('posts', 'authorId')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'title')">
+            <span class="sort-label">Title <i [class]="getSortIcon('posts', 'title')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'imageUrl')">
+            <span class="sort-label">Image <i [class]="getSortIcon('posts', 'imageUrl')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'content')">
+            <span class="sort-label">Content <i [class]="getSortIcon('posts', 'content')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'commentsCount')">
+            <span class="sort-label">Comments <i [class]="getSortIcon('posts', 'commentsCount')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'reactionsCount')">
+            <span class="sort-label">Reactions <i [class]="getSortIcon('posts', 'reactionsCount')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('posts', 'createdAt')">
+            <span class="sort-label">Date <i [class]="getSortIcon('posts', 'createdAt')"></i></span>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let post of paginatedPosts">
+          <td><span class="id-badge">#{{ post.id }}</span></td>
+          <td>User #{{ post.authorId }}</td>
+          <td>{{ post.title || 'Untitled' }}</td>
+          <td>
+            <img *ngIf="post.imageUrl" [src]="post.imageUrl" alt="Post image" class="table-image" />
+            <span *ngIf="!post.imageUrl" class="muted-image">No image</span>
+          </td>
+          <td class="content-cell">{{ post.content }}</td>
+          <td><span class="count-badge"><i class="fas fa-comment"></i> {{ post.commentsCount }}</span></td>
+          <td><span class="count-badge"><i class="fas fa-heart"></i> {{ post.reactionsCount }}</span></td>
+          <td>{{ post.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-view" (click)="viewPost(post)" title="View details">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn-edit" (click)="openEditPost(post)" title="Edit">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button class="btn-delete" (click)="deletePost(post.id)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-pagination" *ngIf="posts.length > pageSize">
+      <button class="btn-page" [disabled]="currentPage.posts === 1" (click)="previousPage('posts')">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span class="page-info">Page {{ currentPage.posts }} / {{ postsTotalPages }}</span>
+      <button class="btn-page" [disabled]="currentPage.posts === postsTotalPages" (click)="nextPage('posts')">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    <div class="empty-state" *ngIf="posts.length === 0">
+      <i class="fas fa-inbox"></i><p>No posts found</p>
+      <button class="btn btn-primary" (click)="openCreatePostModal()">Create First Post</button>
+    </div>
+  </div>
+
+  <!-- Trending Tab -->
+  <div *ngIf="!loading && activeTab === 'trending'">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="sortable" (click)="toggleSort('trending', 'rank')">
+            <span class="sort-label">Rank <i [class]="getSortIcon('trending', 'rank')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'id')">
+            <span class="sort-label">ID <i [class]="getSortIcon('trending', 'id')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'imageUrl')">
+            <span class="sort-label">Image <i [class]="getSortIcon('trending', 'imageUrl')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'content')">
+            <span class="sort-label">Content <i [class]="getSortIcon('trending', 'content')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'commentsCount')">
+            <span class="sort-label">Comments <i [class]="getSortIcon('trending', 'commentsCount')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'reactionsCount')">
+            <span class="sort-label">Reactions <i [class]="getSortIcon('trending', 'reactionsCount')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('trending', 'trendingScore')">
+            <span class="sort-label">Score <i [class]="getSortIcon('trending', 'trendingScore')"></i></span>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let post of paginatedTrendingPosts; let i = index">
+          <td><span class="rank-badge">#{{ getTrendingRank(i) }}</span></td>
+          <td><span class="id-badge">#{{ post.id }}</span></td>
+          <td>
+            <img *ngIf="post.imageUrl" [src]="post.imageUrl" alt="Post image" class="table-image" />
+            <span *ngIf="!post.imageUrl" class="muted-image">No image</span>
+          </td>
+          <td class="content-cell">{{ post.content }}</td>
+          <td>{{ post.commentsCount }}</td>
+          <td>{{ post.reactionsCount }}</td>
+          <td><span class="score-badge"><i class="fas fa-fire"></i> {{ post.trendingScore }}</span></td>
+          <td>
+            <button class="btn-view" (click)="viewPost(post.id)" title="View">
+              <i class="fas fa-eye"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-pagination" *ngIf="trendingPosts.length > pageSize">
+      <button class="btn-page" [disabled]="currentPage.trending === 1" (click)="previousPage('trending')">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span class="page-info">Page {{ currentPage.trending }} / {{ trendingTotalPages }}</span>
+      <button class="btn-page" [disabled]="currentPage.trending === trendingTotalPages" (click)="nextPage('trending')">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sentiment Tab -->
+  <div *ngIf="!loading && activeTab === 'sentiment'">
+    <div class="sentiment-overview">
+      <div class="sent-stat positive"><span>+</span><div><strong>{{ positiveCount }}</strong><small>Positive</small></div></div>
+      <div class="sent-stat negative"><span>-</span><div><strong>{{ negativeCount }}</strong><small>Negative</small></div></div>
+      <div class="sent-stat neutral"><span>=</span><div><strong>{{ commentsWithSentiment.length - positiveCount - negativeCount }}</strong><small>Neutral</small></div></div>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="sortable" (click)="toggleSort('sentiment', 'id')">
+            <span class="sort-label">ID <i [class]="getSortIcon('sentiment', 'id')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('sentiment', 'authorId')">
+            <span class="sort-label">Author <i [class]="getSortIcon('sentiment', 'authorId')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('sentiment', 'content')">
+            <span class="sort-label">Content <i [class]="getSortIcon('sentiment', 'content')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('sentiment', 'postId')">
+            <span class="sort-label">Post <i [class]="getSortIcon('sentiment', 'postId')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('sentiment', 'sentiment')">
+            <span class="sort-label">Sentiment <i [class]="getSortIcon('sentiment', 'sentiment')"></i></span>
+          </th>
+          <th class="sortable" (click)="toggleSort('sentiment', 'score')">
+            <span class="sort-label">Score <i [class]="getSortIcon('sentiment', 'score')"></i></span>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of paginatedSentimentRows">
+          <td><span class="id-badge">#{{ c.id }}</span></td>
+          <td>User #{{ c.authorId }}</td>
+          <td class="content-cell">{{ c.content }}</td>
+          <td>
+            <button type="button" class="post-link" (click)="viewPost(c.postId)">
+              {{ getPostTitle(c.postId) }}
+            </button>
+          </td>
+          <td><span class="pill" [class]="sentimentClass(c.sentiment)">{{ sentimentIcon(c.sentiment) }} {{ c.sentiment }}</span></td>
+          <td><span [class]="c.score > 0 ? 'score-pos' : c.score < 0 ? 'score-neg' : 'score-neu'">{{ c.score }}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-edit" (click)="openEditComment({id: c.id, authorId: c.authorId, content: c.content, createdAt: c.createdAt, updatedAt: c.createdAt, postId: c.postId})" title="Edit">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button class="btn-delete" (click)="deleteComment(c.id)" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-pagination" *ngIf="commentsWithSentiment.length > pageSize">
+      <button class="btn-page" [disabled]="currentPage.sentiment === 1" (click)="previousPage('sentiment')">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span class="page-info">Page {{ currentPage.sentiment }} / {{ sentimentTotalPages }}</span>
+      <button class="btn-page" [disabled]="currentPage.sentiment === sentimentTotalPages" (click)="nextPage('sentiment')">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Modal â€” Create Post -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-backdrop" *ngIf="modalCreatePost" (click)="closeCreatePostModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus"></i> Create Post</h3>
+      <button class="icon-x" (click)="closeCreatePostModal()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Author ID</label>
+        <input type="number" [(ngModel)]="createPostModel.authorId" />
+      </div>
+      <div class="field">
+        <label>Title (optional)</label>
+        <input type="text" [(ngModel)]="createPostModel.title" placeholder="Post title..." maxlength="255" />
+      </div>
+      <div class="field">
+        <label>Content</label>
+        <textarea [(ngModel)]="createPostModel.content" rows="5" placeholder="Write post content..."></textarea>
+      </div>
+      <div class="field">
+        <label>Image (optional)</label>
+        <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" (change)="onCreateImageSelected($event)" />
+        <div class="image-preview-wrap" *ngIf="createPostModel.imageUrl">
+          <img [src]="createPostModel.imageUrl" alt="Preview" class="preview-image" />
+          <button class="btn btn-ghost btn-sm" type="button" (click)="clearCreateImage()">
+            <i class="fas fa-trash"></i> Remove image
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeCreatePostModal()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="createPostModel.content.trim().length < 3 || saving" (click)="createPost()">
+        <i class="fas fa-check"></i> Create
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Modal â€” Edit Post -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-backdrop" *ngIf="modalEditPost" (click)="closeEditPostModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-pen"></i> Edit Post</h3>
+      <button class="icon-x" (click)="closeEditPostModal()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Title (optional)</label>
+        <input type="text" [(ngModel)]="editPostModel.title" maxlength="255" />
+      </div>
+      <div class="field">
+        <label>Content</label>
+        <textarea [(ngModel)]="editPostModel.content" rows="5"></textarea>
+      </div>
+      <div class="field">
+        <label>Image (optional)</label>
+        <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" (change)="onEditImageSelected($event)" />
+        <div class="image-preview-wrap" *ngIf="editPostModel.imageUrl">
+          <img [src]="editPostModel.imageUrl" alt="Preview" class="preview-image" />
+          <button class="btn btn-ghost btn-sm" type="button" (click)="clearEditImage()">
+            <i class="fas fa-trash"></i> Remove image
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeEditPostModal()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="editPostModel.content.trim().length < 3 || loading" (click)="updatePost()">
+        <i class="fas fa-check"></i> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Modal â€” View Post (with comments + reactions CRUD) -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-backdrop" *ngIf="modalViewPost && selectedPost" (click)="closeViewPost()">
+  <div class="modal-card modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-newspaper"></i> Post #{{ selectedPost.id }} - Details</h3>
+      <button class="icon-x" (click)="closeViewPost()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Post content -->
+      <div class="detail-section">
+        <div class="section-title"><i class="fas fa-heading"></i> Title</div>
+        <p class="detail-content">{{ selectedPost.title || 'Untitled' }}</p>
+      </div>
+
+      <div class="detail-section" *ngIf="selectedPost.imageUrl">
+        <div class="section-title"><i class="fas fa-image"></i> Image</div>
+        <img [src]="selectedPost.imageUrl" alt="Post image" class="detail-image" />
+      </div>
+
+      <div class="detail-section">
+        <div class="section-title"><i class="fas fa-align-left"></i> Content</div>
+        <p class="detail-content">{{ selectedPost.content }}</p>
+      </div>
+
+      <!-- Comments section -->
+      <div class="detail-section">
+        <div class="section-header">
+          <div class="section-title"><i class="fas fa-comment"></i> Comments ({{ selectedPostComments.length }})</div>
+          <button class="btn btn-primary btn-sm" (click)="openCreateComment(selectedPost.id)">
+            <i class="fas fa-plus"></i> Add Comment
+          </button>
+        </div>
+
+        <table class="data-table" *ngIf="selectedPostComments.length > 0">
+          <thead>
+            <tr>
+              <th>ID</th><th>Author</th><th>Content</th><th>Date</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of selectedPostComments">
+              <td><span class="id-badge">#{{ c.id }}</span></td>
+              <td>User #{{ c.authorId }}</td>
+              <td class="content-cell">{{ c.content }}</td>
+              <td>{{ c.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEditComment(c)"><i class="fas fa-pen"></i></button>
+                  <button class="btn-delete" (click)="deleteComment(c.id)"><i class="fas fa-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-inline" *ngIf="selectedPostComments.length === 0">No comments yet</div>
+      </div>
+
+      <!-- Reactions section -->
+      <div class="detail-section">
+        <div class="section-title"><i class="fas fa-heart"></i> Reactions ({{ selectedPostReactions.length }})</div>
+        <table class="data-table" *ngIf="selectedPostReactions.length > 0">
+          <thead>
+            <tr><th>ID</th><th>User</th><th>Type</th><th>Date</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of selectedPostReactions">
+              <td><span class="id-badge">#{{ r.id }}</span></td>
+              <td>User #{{ r.userId }}</td>
+              <td><span class="reaction-chip">{{ reactionEmojis[r.type] || r.type }} {{ r.type }}</span></td>
+              <td>{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <button class="btn-delete" (click)="deleteReaction(selectedPost!.id, r.userId)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-inline" *ngIf="selectedPostReactions.length === 0">No reactions yet</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeViewPost()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Modal â€” Create Comment -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-backdrop" *ngIf="modalCreateComment" (click)="modalCreateComment = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus"></i> Add Comment</h3>
+      <button class="icon-x" (click)="modalCreateComment = false"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Author ID</label>
+        <input type="number" [(ngModel)]="createCommentModel.authorId" />
+      </div>
+      <div class="field">
+        <label>Content</label>
+        <textarea [(ngModel)]="createCommentModel.content" rows="4" placeholder="Write comment..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="modalCreateComment = false">Cancel</button>
+      <button class="btn btn-primary" [disabled]="!createCommentModel.content.trim() || loading" (click)="createComment()">
+        <i class="fas fa-check"></i> Add
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- Modal â€” Edit Comment -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<div class="modal-backdrop" *ngIf="modalEditComment" (click)="modalEditComment = false">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-pen"></i> Edit Comment</h3>
+      <button class="icon-x" (click)="modalEditComment = false"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Content</label>
+        <textarea [(ngModel)]="editCommentModel.content" rows="4"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="modalEditComment = false">Cancel</button>
+      <button class="btn btn-primary" [disabled]="!editCommentModel.content.trim() || loading" (click)="updateComment()">
+        <i class="fas fa-check"></i> Save
+      </button>
+    </div>
+  </div>
+</div>
+
+

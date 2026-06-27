@@ -1,0 +1,101 @@
+<div class="company-container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-building"></i>
+        Entreprises
+      </h1>
+      <p class="page-subtitle">
+        Gérez et consultez toutes les entreprises partenaires
+      </p>
+    </div>
+
+    <button class="btn-add" (click)="navigateToAdd()">
+      <i class="fas fa-plus"></i>
+      Nouvelle Entreprise
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <i class="fas fa-building"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ companies.length }}</h3>
+        <p>Total Entreprises</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon active">
+        <i class="fas fa-briefcase"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ getTotalJobOffers() }}</h3>
+        <p>Total Offres</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Companies List -->
+  <div class="company-list">
+    <div class="company-card" *ngFor="let company of companies">
+
+      <!-- Card Header -->
+      <div class="company-card-header">
+        <div class="company-main-info">
+          <div class="company-logo">
+            <i class="fas fa-building"></i>
+          </div>
+
+          <div>
+            <h3 class="company-name">{{ company.nameCompany }}</h3>
+            <p class="company-city">
+              <i class="fas fa-city"></i>
+              {{ company.cityCompany }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Body -->
+      <div class="company-card-body">
+        <div class="detail-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ company.locationCompany }}</span>
+        </div>
+
+        <div class="detail-item">
+          <i class="fas fa-briefcase"></i>
+          <span>{{ company.jobOffers?.length || 0 }} offres disponibles</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="company-card-footer">
+        <button class="btn-action btn-edit" (click)="editCompany(company.idCompany)">
+          <i class="fas fa-edit"></i>
+          Modifier
+        </button>
+
+        <button class="btn-action btn-delete" (click)="deleteCompany(company.idCompany)">
+          <i class="fas fa-trash"></i>
+          Supprimer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="companies.length === 0">
+    <i class="fas fa-building"></i>
+    <h3>Aucune entreprise</h3>
+    <p>Commencez par ajouter votre première entreprise</p>
+  </div>
+
+</div>

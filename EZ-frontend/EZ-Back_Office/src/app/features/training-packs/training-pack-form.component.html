@@ -1,0 +1,331 @@
+<section class="container py-4">
+  <div class="mb-5">
+    <h1 class="fs-2 fw-bold text-dark mb-4">{{ title }}</h1>
+    <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm transition-all"
+             style="width: 36px; height: 36px;"
+             [class.bg-primary]="currentStep === 'pack'"
+             [class.text-white]="currentStep === 'pack'"
+             [class.bg-success]="currentStep === 'contents'"
+             [class.text-white]="currentStep === 'contents'"
+             [class.bg-light]="currentStep !== 'pack' && currentStep !== 'contents'"
+             [class.text-dark]="currentStep !== 'pack' && currentStep !== 'contents'">
+          1
+        </div>
+        <span class="fw-semibold" 
+              [class.text-primary]="currentStep === 'pack'" 
+              [class.text-success]="currentStep === 'contents'"
+              [class.text-muted]="currentStep !== 'pack' && currentStep !== 'contents'">
+          Informations du Pack
+        </span>
+      </div>
+      <div class="flex-grow-1" style="height: 3px;"
+           [class.bg-light]="currentStep === 'pack'" 
+           [class.bg-primary]="currentStep === 'contents'">
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm transition-all"
+             style="width: 36px; height: 36px;"
+             [class.bg-light]="currentStep === 'pack'"
+             [class.text-muted]="currentStep === 'pack'"
+             [class.bg-primary]="currentStep === 'contents'"
+             [class.text-white]="currentStep === 'contents'">
+          2
+        </div>
+        <span class="fw-semibold" 
+              [class.text-muted]="currentStep === 'pack'" 
+              [class.text-primary]="currentStep === 'contents'">
+          Contenus du Pack
+        </span>
+      </div>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="alert alert-danger shadow-sm d-flex align-items-start gap-3 rounded-3 border-start border-danger border-4 mb-4" role="alert">
+      <svg style="width: 24px; height: 24px; margin-top: 3px;" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+      </svg>
+      <div>
+        <p class="fw-bold mb-0">{{ error }}</p>
+        @if (error.includes('backend') || error.includes('contacter')) {
+          <p class="small mt-2 mb-1">Assurez-vous que :</p>
+          <ul class="small mb-0 ps-3">
+            <li>Le service Spring Boot est démarré</li>
+            <li>L'API Gateway est bien configurée</li>
+            <li>La base de données MySQL est accessible</li>
+          </ul>
+        }
+      </div>
+    </div>
+  }
+
+  @if (currentStep === 'pack') {
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4 p-md-5">
+        <form #packForm="ngForm" class="d-flex flex-column gap-4">
+          <div>
+            <label for="titlePack" class="form-label fw-bold text-dark">
+              Titre du Pack <span class="text-danger">*</span>
+            </label>
+            <input
+              id="titlePack"
+              name="titlePack"
+              type="text"
+              required
+              [(ngModel)]="model.titlePack"
+              class="form-control form-control-lg bg-light"
+              placeholder="Ex: Pack Développement Web Full Stack"
+            />
+          </div>
+
+          <div>
+            <label for="descriptionPack" class="form-label fw-bold text-dark">
+              Description du Pack
+            </label>
+            <textarea
+              id="descriptionPack"
+              name="descriptionPack"
+              rows="4"
+              [(ngModel)]="model.descriptionPack"
+              class="form-control form-control-lg bg-light"
+              placeholder="Décrivez le contenu et les objectifs de ce pack de formation..."
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="level" class="form-label fw-bold text-dark">
+              Niveau
+            </label>
+            <select
+              id="level"
+              name="level"
+              [(ngModel)]="model.level"
+              class="form-select form-select-lg bg-light"
+            >
+              <option [ngValue]="undefined">Sélectionner un niveau</option>
+              <option value="Débutant">🌱 Débutant</option>
+              <option value="Intermédiaire">🚀 Intermédiaire</option>
+              <option value="Avancé">⭐ Avancé</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="expireDate" class="form-label fw-bold text-dark">
+              Date et Heure d'Expiration
+            </label>
+            <input
+              id="expireDate"
+              name="expireDate"
+              type="datetime-local"
+              [(ngModel)]="model.expireDate"
+              class="form-control form-control-lg bg-light"
+            />
+            <div class="form-text mt-2">Le pack sera automatiquement supprimé à cette date.</div>
+          </div>
+
+          <div class="d-flex gap-3 pt-3 border-top mt-2">
+            <button
+              type="button"
+              [disabled]="packForm.invalid || saving"
+              (click)="nextStep()"
+              class="btn btn-primary btn-lg d-flex align-items-center gap-2 rounded-3 shadow-sm px-4"
+            >
+              @if (saving) {
+                <div class="spinner-border spinner-border-sm" role="status">
+                  <span class="visually-hidden">Chargement...</span>
+                </div>
+                {{ isEditMode ? 'Enregistrement...' : 'Création du pack...' }}
+              } @else {
+                {{ isEditMode ? 'Suivant: Ajouter des contenus' : 'Créer le pack et ajouter des contenus' }}
+                <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              }
+            </button>
+            <button type="button" class="btn btn-light btn-lg text-dark rounded-3 border" (click)="cancel()">
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (currentStep === 'contents') {
+    <div class="d-flex flex-column gap-4">
+      @if (isEditMode) {
+        <div class="alert alert-success shadow-sm d-flex align-items-start gap-3 rounded-3 border-start border-success border-4 mb-4" role="alert">
+          <svg style="width: 24px; height: 24px; margin-top: 3px;" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          <div>
+            <p class="fw-bold mb-1">Pack "{{ model.titlePack }}" créé avec succès!</p>
+            <p class="mb-0 small">Vous pouvez maintenant ajouter des contenus à ce pack.</p>
+          </div>
+        </div>
+      }
+
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-md-5">
+          <h2 class="fs-4 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+            <svg style="width: 28px; height: 28px;" class="text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Ajouter un Contenu
+          </h2>
+
+          <form #contentForm="ngForm" class="d-flex flex-column gap-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="idFormation" class="form-label fw-bold text-dark">
+                  ID Formation
+                </label>
+                <input
+                  id="idFormation"
+                  name="idFormation"
+                  type="number"
+                  [(ngModel)]="newContent.idFormation"
+                  class="form-control bg-light"
+                  placeholder="Ex: 101"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label for="idCertification" class="form-label fw-bold text-dark">
+                  ID Certification
+                </label>
+                <input
+                  id="idCertification"
+                  name="idCertification"
+                  type="number"
+                  [(ngModel)]="newContent.idCertification"
+                  class="form-control bg-light"
+                  placeholder="Ex: 201"
+                />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label for="descriptionContent" class="form-label fw-bold text-dark">
+                Description du Contenu
+              </label>
+              <textarea
+                id="descriptionContent"
+                name="descriptionContent"
+                rows="3"
+                [(ngModel)]="newContent.descriptionContent"
+                class="form-control bg-light"
+                placeholder="Décrivez ce contenu..."
+              ></textarea>
+            </div>
+
+            <div class="mt-3 pt-3">
+              <button
+                type="button"
+                (click)="addContent()"
+                class="btn btn-success d-inline-flex align-items-center gap-2 rounded-3 px-4 shadow-sm"
+              >
+                <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                Ajouter ce contenu
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      @if (contents.length > 0) {
+        <div class="card border-0 shadow-sm rounded-4 mt-2">
+          <div class="card-body p-4 p-md-5">
+            <h2 class="fs-4 fw-bold text-dark mb-4 d-flex align-items-center gap-2">
+              <svg style="width: 28px; height: 28px;" class="text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Contenus Ajoutés ({{ contents.length }})
+            </h2>
+
+            <div class="d-flex flex-column gap-3">
+              @for (content of contents; track $index) {
+                <div class="p-3 bg-light rounded-3 border">
+                  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                    <div>
+                      <div class="d-flex flex-wrap gap-2 mb-2">
+                        @if (content.idFormation) {
+                          <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill d-flex align-items-center gap-1">
+                            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                              <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                            </svg>
+                            Formation: {{ content.idFormation }}
+                          </span>
+                        }
+                        @if (content.idCertification) {
+                          <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill d-flex align-items-center gap-1">
+                            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                              <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Certification: {{ content.idCertification }}
+                          </span>
+                        }
+                      </div>
+                      <p class="text-muted m-0 small">{{ content.descriptionContent || 'Aucune description' }}</p>
+                    </div>
+                    <button 
+                      type="button" 
+                      class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 rounded-3"
+                      (click)="removeContent($index)">
+                      <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      </svg>
+                      Retirer
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="card border-0 shadow-sm rounded-4 mt-2">
+        <div class="card-body p-4 p-md-5">
+          <div class="d-flex flex-wrap gap-3">
+            <button
+              type="button"
+              (click)="previousStep()"
+              class="btn btn-light d-flex align-items-center gap-2 rounded-3 px-4 border"
+            >
+              <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+              </svg>
+              Modifier le pack
+            </button>
+            <button
+              type="button"
+              [disabled]="saving"
+              (click)="submit()"
+              class="btn btn-primary d-flex align-items-center justify-content-center gap-2 rounded-3 px-4 flex-grow-1 shadow-sm"
+            >
+              @if (saving) {
+                <div class="spinner-border spinner-border-sm" role="status">
+                  <span class="visually-hidden">Chargement...</span>
+                </div>
+                Enregistrement...
+              } @else {
+                <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                {{ contents.length > 0 ? 'Enregistrer les contenus et terminer' : 'Terminer sans ajouter de contenus' }}
+              }
+            </button>
+            <button type="button" class="btn btn-light text-dark rounded-3 px-4 border" (click)="cancel()">
+              Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

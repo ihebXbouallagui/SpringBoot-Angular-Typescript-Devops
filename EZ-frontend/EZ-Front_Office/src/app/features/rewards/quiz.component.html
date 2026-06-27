@@ -1,0 +1,41 @@
+<div class="quiz-container" *ngIf="quiz">
+  <div class="quiz-header">
+    <button class="btn-back" (click)="router.navigate(['/rewards'])">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+    <h1>{{ quiz.title }}</h1>
+    <p>{{ quiz.description }}</p>
+  </div>
+
+  <div class="questions-list">
+    <div *ngFor="let q of quiz.questions; let i = index" class="question-card">
+      <h3>{{ i + 1 }}. {{ q.questionText }}</h3>
+      
+      <div class="options-grid">
+        <label *ngFor="let opt of [q.optionA, q.optionB, q.optionC, q.optionD]" 
+               class="option-item"
+               [class.selected]="answers[q.id] === opt">
+          <input type="radio" 
+                 [name]="'q' + q.id" 
+                 [value]="opt" 
+                 [(ngModel)]="answers[q.id]">
+          <span class="option-text">{{ opt }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-footer">
+    <div *ngIf="message" class="message-box" [ngClass]="messageType">
+      {{ message }}
+    </div>
+    
+    <button class="btn-submit" (click)="submitQuiz()" [disabled]="messageType === 'success'">
+      Soumettre le quiz <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<div *ngIf="!quiz" class="loading-state">
+  <p>Chargement du quiz...</p>
+</div>

@@ -1,0 +1,480 @@
+// src/app/features/suggestions/components/suggestion-modal/suggestion-modal.component.scss
+
+// Variables de couleurs EZ
+$ez-blue: #2563eb;
+$ez-blue-light: #3b82f6;
+$ez-blue-dark: #1d4ed8;
+$ez-blue-soft: #dbeafe;
+$ez-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+$ez-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+
+$success-green: #10b981;
+$danger-red: #ef4444;
+$warning-orange: #f59e0b;
+$text-dark: #0f172a;
+$text-muted: #64748b;
+$border-color: #e2e8f0;
+$bg-light: #f8fafc;
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-container {
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-content {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  background: $ez-gradient;
+  color: white;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    @include flex-center;
+    box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.2);
+    
+    i {
+      font-size: 24px;
+      animation: pulse 2s infinite;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .close-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    @include flex-center;
+    font-size: 1.5rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba($danger-red, 0.9);
+      transform: rotate(90deg);
+    }
+  }
+}
+
+.modal-body {
+  padding: 2rem;
+  max-height: 60vh;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: $bg-light;
+    border-radius: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $border-color;
+    border-radius: 8px;
+    
+    &:hover {
+      background: $ez-blue;
+    }
+  }
+}
+
+.info-banner {
+  background: $ez-blue-soft;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 4px solid $ez-blue;
+
+  i {
+    color: $ez-blue;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0;
+    color: $ez-blue-dark;
+    font-weight: 500;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: $text-dark;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid $border-color;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background: white;
+
+    &:focus {
+      outline: none;
+      border-color: $ez-blue;
+      box-shadow: 0 0 0 4px rgba($ez-blue, 0.1);
+    }
+
+    &.invalid {
+      border-color: $danger-red;
+      
+      &:focus {
+        box-shadow: 0 0 0 4px rgba($danger-red, 0.1);
+      }
+    }
+  }
+
+  select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.2rem;
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+
+  .half {
+    flex: 1;
+  }
+}
+
+h3 {
+  margin: 2rem 0 1rem;
+  color: $ez-blue;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-bottom: 2px solid $border-color;
+  padding-bottom: 0.5rem;
+  
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.modal-footer {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid $border-color;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  background: $bg-light;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 1rem;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-primary {
+  background: $ez-gradient;
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba($ez-blue, 0.3);
+
+  &:hover:not(:disabled) {
+    background: $ez-gradient-hover;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px -1px rgba($ez-blue, 0.4);
+  }
+}
+
+.btn-secondary {
+  background: white;
+  color: $text-muted;
+  border: 1px solid $border-color;
+
+  &:hover:not(:disabled) {
+    background: $bg-light;
+    border-color: $ez-blue;
+    color: $ez-blue;
+  }
+}
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: $danger-red;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+
+  i {
+    font-size: 1.2rem;
+  }
+}
+
+.success-content {
+  text-align: center;
+  padding: 3rem 2rem;
+
+  .success-icon {
+    i {
+      font-size: 80px;
+      color: $success-green;
+      margin-bottom: 1.5rem;
+      animation: scaleIn 0.5s ease;
+    }
+  }
+
+  h2 {
+    color: $text-dark;
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  p {
+    color: $text-muted;
+    margin: 0.5rem 0;
+    font-size: 1.1rem;
+  }
+
+  strong {
+    color: $ez-blue;
+    font-size: 1.2rem;
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    background: $ez-blue-soft;
+    border-radius: 40px;
+  }
+
+  .btn {
+    margin-top: 2rem;
+    width: 100%;
+    justify-content: center;
+    padding: 1rem;
+    font-size: 1.1rem;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .modal-container {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .modal-header {
+    padding: 1.25rem;
+    
+    h2 {
+      font-size: 1.2rem;
+    }
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .success-content {
+    padding: 2rem 1.5rem;
+    
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+  .required {
+  color: #e74c3c;
+  font-size: 0.9em;
+}
+
+.input-error {
+  border-color: #e74c3c !important;
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 0.82rem;
+  margin-top: 4px;
+  min-height: 1.2em;
+}
+
+.error-message.global-error {
+  margin: 12px 0;
+  padding: 8px;
+  background: #ffebee;
+  border-radius: 6px;
+}
+
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.form-row .form-group.half {
+  flex: 1;
+}
+}
+.is-invalid {
+  border: 2px solid #dc3545 !important;
+  box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+}
+
+.form-control:focus.is-invalid {
+  outline: none;
+}
+// ✅ Champ en erreur
+.field-error {
+  border-color: #ef4444 !important;
+  background-color: #fff5f5 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+
+  &:focus {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2) !important;
+  }
+}
+
+// ✅ Message d'erreur sous le champ
+.field-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ef4444;
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  animation: fadeIn 0.2s ease;
+
+  i {
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+}
+
+// ✅ Astérisque obligatoire
+.required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

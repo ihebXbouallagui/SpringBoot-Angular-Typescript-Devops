@@ -1,0 +1,69 @@
+<div class="profile-page" *ngIf="user">
+
+  <!-- 🔵 TOP BANNER -->
+  <div class="profile-banner">
+    <div class="profile-info">
+      <img [src]="profilePic" class="avatar" alt="Profile Picture">
+
+      <div>
+        <h1>{{ user.username }}</h1>
+        <p>{{ user.email }}</p>
+        <span class="role-badge">Étudiant</span>
+      </div>
+    </div>
+
+    <div class="credits-box">
+      <i class="fas fa-coins"></i>
+      <span>{{ user?.credits || 0 }} crédits</span>
+    </div>
+  </div>
+
+  <!-- 🎯 MAIN CONTENT -->
+  <div class="profile-content">
+
+    <!-- 🎁 LEFT: REWARDS CTA -->
+    <div class="rewards-section">
+      <h2>🎁 Centre de Récompenses</h2>
+      <p>Envie d’obtenir des réductions sur les cours ? Complétez des quiz et gagnez des crédits !</p>
+
+      <button class="btn-rewards" (click)="goToRewards()">
+        Accéder au Centre de Récompenses
+      </button>
+    </div>
+
+    <!-- 📊 RIGHT: STATS -->
+    <div class="stats-section">
+
+      <div class="stat-card">
+        <i class="fas fa-book"></i>
+        <h3>0</h3>
+        <p>Cours</p>
+      </div>
+
+      <div class="stat-card">
+        <i class="fas fa-certificate"></i>
+        <h3>0</h3>
+        <p>Certificats</p>
+      </div>
+
+      <div class="stat-card">
+        <i class="fas fa-trophy"></i>
+        <h3>0</h3>
+        <p>Hackathons</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ⚙️ ACTION -->
+  <div class="profile-actions">
+    <button class="btn-primary" (click)="openAccount()">
+      <i class="fas fa-user-cog"></i>
+      Gérer mon compte Keycloak
+    </button>
+  </div>
+
+</div>
+
+<div *ngIf="!user" class="loading">Chargement du profil...</div>

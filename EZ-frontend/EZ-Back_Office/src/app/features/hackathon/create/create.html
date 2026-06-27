@@ -1,0 +1,20 @@
+<div class="testcase-form">
+  <h3>Ajouter un TestCase</h3>
+  
+  <form (ngSubmit)="submitForm()">
+    <label>Défi ID :</label>
+    <input type="number" [(ngModel)]="defiId" name="defiId" required />
+
+    <label>Input :</label>
+    <textarea [(ngModel)]="input" name="input" required></textarea>
+
+    <label>Expected Output :</label>
+    <textarea [(ngModel)]="expectedOutput" name="expectedOutput" required></textarea>
+
+    <button type="submit">Ajouter TestCase</button>
+  </form>
+
+  <div *ngIf="message" class="message">
+    {{ message }}
+  </div>
+</div>

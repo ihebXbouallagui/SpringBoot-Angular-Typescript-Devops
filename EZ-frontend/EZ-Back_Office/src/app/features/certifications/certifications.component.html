@@ -1,0 +1,595 @@
+<div class="certifications-container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-award"></i>
+        Certifications
+      </h1>
+      <p class="page-subtitle">Gérez et consultez toutes les certifications</p>
+    </div>
+
+    <button type="button" class="btn-add" (click)="openAddModal()">
+      <i class="fas fa-plus"></i>
+      Nouvelle Certification
+    </button>
+  </div>
+
+  <!-- Error message -->
+  <div class="alert alert-danger" *ngIf="error as err" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {{ err }}
+    <button type="button"
+            class="btn-close float-end"
+            (click)="error = null">
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <i class="fas fa-certificate"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ summary?.total ?? certifications.length }}</h3>
+        <p>Total Certifications</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon active">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ summary?.active ?? validCount }}</h3>
+        <p>Valides</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon closed">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ summary?.expired ?? expiredCount }}</h3>
+        <p>Expirées</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon warning">
+        <i class="fas fa-hourglass-half"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ summary?.expiringSoon ?? 0 }}</h3>
+        <p>Expirant bientôt (30j)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success message -->
+  <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage" role="alert">
+    <i class="fas fa-check-circle me-2"></i>{{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
+
+  <!-- Search + Actions bar -->
+  <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+    <div class="search-input-wrap">
+      <i class="fas fa-search search-icon"></i>
+      <input
+        type="text"
+        class="premium-search-input"
+        placeholder="Rechercher par nom, description, version..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()" />
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn-toolbar-action" (click)="openAllNotifications()">
+        <i class="fas fa-bell"></i> <span>Notifications</span>
+      </button>
+      <button type="button" class="btn-toolbar-action" (click)="openQuizHistory()">
+        <i class="fas fa-graduation-cap"></i> <span>Quiz</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden"
+       *ngIf="!loading && certifications.length">
+
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+      <h5 class="mb-0 fw-semibold">Liste des certifications</h5>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="bg-light">
+          <tr>
+            <th class="ps-4" (click)="setSort('name')" style="cursor:pointer;">
+              Nom
+            </th>
+            <th>Version</th>
+            <th (click)="setSort('issueDate')" style="cursor:pointer;">
+              Date d'émission
+            </th>
+            <th (click)="setSort('expiryDate')" style="cursor:pointer;">
+              Date d'expiration
+            </th>
+            <th>Statut</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let cert of certifications; trackBy: trackById">
+            <td class="ps-4">
+              <div class="d-flex align-items-center gap-2">
+                <div class="cert-icon-cell">
+                  <i class="fas fa-certificate"></i>
+                </div>
+                <div>
+                  <div class="fw-700 text-dark-900">{{ cert.name }}</div>
+                  <small class="text-slate-400" *ngIf="cert.description">
+                    {{ cert.description | slice:0:55 }}{{ cert.description.length > 55 ? '…' : '' }}
+                  </small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="version-tag" *ngIf="cert.version">v{{ cert.version }}</span>
+              <span class="text-muted" *ngIf="!cert.version">—</span>
+            </td>
+            <td class="text-muted small">{{ formatDate(cert.issueDate) }}</td>
+            <td class="text-muted small">{{ formatDate(cert.expiryDate) }}</td>
+
+            <td>
+              <span class="status-badge"
+                    [class.status-badge--valid]="!isExpired(cert.expiryDate)"
+                    [class.status-badge--expired]="isExpired(cert.expiryDate)">
+                <i [class.fa-check-circle]="!isExpired(cert.expiryDate)"
+                   [class.fa-times-circle]="isExpired(cert.expiryDate)"
+                   class="fas me-1"></i>
+                {{ isExpired(cert.expiryDate) ? 'Expirée' : 'Valide' }}
+              </span>
+            </td>
+
+            <td class="text-end pe-4">
+              <div class="table-actions">
+                <button type="button" class="tbl-btn tbl-btn--primary" (click)="openEditModal(cert)" title="Modifier">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="tbl-btn tbl-btn--info" (click)="openDetails(cert)" title="Détails">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button type="button" *ngIf="cert.id" class="tbl-btn tbl-btn--success" (click)="renewCertification(cert.id)" title="Renouveler">
+                  <i class="fas fa-sync-alt"></i>
+                </button>
+                <button type="button" *ngIf="cert.id" class="tbl-btn tbl-btn--muted" (click)="downloadDocument(cert.id)" title="Télécharger PDF">
+                  <i class="fas fa-download"></i>
+                </button>
+                <button type="button" *ngIf="cert.id" class="tbl-btn tbl-btn--warning" (click)="notifyExpiration(cert.id)" title="Notification expiration">
+                  <i class="fas fa-bell"></i>
+                </button>
+                <button type="button" *ngIf="cert.id" class="tbl-btn tbl-btn--danger" (click)="confirmDelete(cert.id, cert.name)" title="Supprimer">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div>
+        Page {{ page + 1 }} / {{ totalPages || 1 }} •
+        <span>{{ totalElements }} enregistrements</span>
+      </div>
+      <div>
+        <button class="btn btn-sm btn-outline-secondary me-2"
+                (click)="changePage(-1)"
+                [disabled]="page === 0">
+          Précédent
+        </button>
+        <button class="btn btn-sm btn-outline-secondary"
+                (click)="changePage(1)"
+                [disabled]="page + 1 >= totalPages">
+          Suivant
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expiring soon -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4" *ngIf="expiringSoon.length">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4">
+      <h5 class="mb-0 fw-semibold">Certifications expirant dans les 30 jours</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="bg-light">
+          <tr>
+            <th class="ps-4">Nom</th>
+            <th>Propriétaire</th>
+            <th>Date d'expiration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cert of expiringSoon">
+            <td class="ps-4">{{ cert.name }}</td>
+            <td>{{ cert.ownerEmail || '-' }}</td>
+            <td>{{ formatDate(cert.expiryDate) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2 text-muted">Chargement des certifications...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state"
+       *ngIf="!loading && certifications.length === 0">
+    <i class="fas fa-award"></i>
+    <h3>Aucune certification</h3>
+    <p>Commencez par créer votre première certification</p>
+    <button type="button" class="btn-add" (click)="openAddModal()">
+      <i class="fas fa-plus"></i>
+      Créer une Certification
+    </button>
+  </div>
+
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeDetails()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">Détails de la certification</h5>
+      <button type="button" class="btn-close" (click)="closeDetails()"></button>
+    </div>
+    <div class="modal-body" *ngIf="selectedCertification as cert">
+      <p><strong>Nom:</strong> {{ cert.name }}</p>
+      <p><strong>Description:</strong> {{ cert.description || '-' }}</p>
+      <p><strong>Version:</strong> {{ cert.version || '-' }}</p>
+      <p><strong>Validité (jours):</strong> {{ cert.validityDays || '-' }}</p>
+      <p><strong>Date émission:</strong> {{ formatDate(cert.issueDate) }}</p>
+      <p><strong>Date expiration:</strong> {{ formatDate(cert.expiryDate) }}</p>
+      <p><strong>Propriétaire:</strong> {{ cert.ownerEmail || '-' }}</p>
+      <p><strong>Quiz temps (min):</strong> {{ cert.quizTimeLimitMinutes ?? '-' }}</p>
+      <p><strong>Quiz seuil (%):</strong> {{ cert.quizPassThreshold ?? '-' }}</p>
+      <p><strong>Quiz max tentatives:</strong> {{ cert.quizMaxAttempts ?? 'Illimité' }}</p>
+      <p><strong>Cooldown (min):</strong> {{ cert.quizCooldownMinutes ?? 'Aucun' }}</p>
+      <p><strong>Quiz requis pour renouveler:</strong> {{ cert.requireQuizForRenewal ? 'Oui' : 'Non' }}</p>
+      <p><strong>Prix ($):</strong> {{ cert.price ?? 0 }}</p>
+      <p><strong>Premium:</strong> {{ cert.isPremium ? 'Oui' : 'Non' }}</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeDetails()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h5 class="modal-title">
+        {{ isEditMode ? 'Modifier la certification' : 'Nouvelle certification' }}
+      </h5>
+      <button type="button"
+              class="btn-close"
+              (click)="closeModal()">
+      </button>
+    </div>
+
+    <form [formGroup]="certForm" (ngSubmit)="saveCertification()">
+    <div class="modal-body">
+
+      <div class="mb-3">
+        <label class="form-label">Titre <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="name" placeholder="Obligatoire">
+        <small class="text-danger">{{ getFieldError('name') || apiValidationErrors['name'] }}</small>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" formControlName="description" rows="2"></textarea>
+        <small class="text-danger">{{ getFieldError('description') }}</small>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Version (ex: 1.0.0)</label>
+          <input type="text" class="form-control" formControlName="version">
+          <small class="text-danger">{{ getFieldError('version') || apiValidationErrors['version'] }}</small>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Validité (jours)</label>
+          <input type="number" class="form-control" formControlName="validityDays" min="1">
+          <small class="text-danger">{{ getFieldError('validityDays') }}</small>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Date d'émission</label>
+          <input type="date" class="form-control" formControlName="issueDate">
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Date d'expiration (&gt; émission)</label>
+          <input type="date" class="form-control" formControlName="expiryDate">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email du propriétaire</label>
+        <input type="email" class="form-control" formControlName="ownerEmail">
+        <small class="text-danger">{{ getFieldError('ownerEmail') || apiValidationErrors['ownerEmail'] }}</small>
+      </div>
+
+      <hr class="my-3">
+      <h6 class="mb-2">Règles du quiz</h6>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Temps limite (minutes)</label>
+          <input type="number" class="form-control" formControlName="quizTimeLimitMinutes" min="1">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Seuil de réussite (%)</label>
+          <input type="number" class="form-control" formControlName="quizPassThreshold" min="1" max="100">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Nombre max. de tentatives</label>
+          <input type="number" class="form-control" formControlName="quizMaxAttempts" min="1" placeholder="Illimité si vide">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Cooldown (minutes) entre tentatives</label>
+          <input type="number" class="form-control" formControlName="quizCooldownMinutes" min="1" placeholder="Aucun si vide">
+        </div>
+        <div class="col-md-4 mb-3 d-flex align-items-center mt-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="requireQuizForRenewal" id="requireQuizForRenewal">
+            <label class="form-check-label" for="requireQuizForRenewal">
+              Quiz requis pour renouveler
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-3">
+      <h6 class="mb-2">Options Premium</h6>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Prix de vente ($)</label>
+          <input type="number" class="form-control" formControlName="price" min="0" placeholder="0 pour gratuit">
+        </div>
+        <div class="col-md-6 mb-3 d-flex align-items-center mt-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="isPremium" id="isPremiumToggle">
+            <label class="form-check-label" for="isPremiumToggle">
+              Mettre en avant (Badge Premium)
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="certForm.invalid">
+        {{ isEditMode ? 'Enregistrer' : 'Créer' }}
+      </button>
+    </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- Delete Confirmation -->
+<div class="modal-overlay" *ngIf="deleteConfirmId !== null" (click)="closeModal()">
+  <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h5 class="modal-title">Confirmer la suppression</h5>
+      <button type="button"
+              class="btn-close"
+              (click)="closeModal()">
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>Êtes-vous sûr de vouloir supprimer cette certification ?</p>
+      <p *ngIf="deleteCertName" class="fw-bold text-danger">« {{ deleteCertName }} »</p>
+      <p class="text-muted small">Cette action est irréversible.</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+      <button type="button" class="btn btn-danger" (click)="deleteCertification(deleteConfirmId!)">
+        <i class="fas fa-trash me-1"></i> Supprimer définitivement
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Historique (Audit + Quiz) Panel -->
+<div class="modal-overlay" *ngIf="showAuditPanel" (click)="closeHistorique()">
+  <div class="modal-content modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        <i class="fas fa-history me-2"></i>Historique – {{ selectedCertForPanel?.name }}
+      </h5>
+      <button type="button" class="btn-close" (click)="closeHistorique()"></button>
+    </div>
+    <ul class="nav nav-tabs px-4 pt-2">
+      <li class="nav-item">
+        <a class="nav-link" [class.active]="historiqueTab === 'audit'" (click)="historiqueTab = 'audit'" href="javascript:void(0)">Modifications</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" [class.active]="historiqueTab === 'quiz'" (click)="historiqueTab = 'quiz'" href="javascript:void(0)">Tentatives quiz</a>
+      </li>
+    </ul>
+    <div class="modal-body">
+      <!-- Modifications tab -->
+      <div *ngIf="historiqueTab === 'audit'">
+        <p *ngIf="auditLogs.length === 0" class="text-muted">Aucune modification enregistrée.</p>
+        <div class="table-responsive" *ngIf="auditLogs.length">
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Auteur</th>
+                <th>Version</th>
+                <th>Détails</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let log of auditLogs">
+                <td>{{ log.changedAt | date:'short' }}</td>
+                <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+                <td>{{ log.changedBy || '-' }}</td>
+                <td>v{{ log.documentVersion || '-' }}</td>
+                <td><small class="text-muted">{{ log.oldValue }} → {{ log.newValue }}</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Tentatives quiz tab -->
+      <div *ngIf="historiqueTab === 'quiz'">
+        <p *ngIf="certQuizAttempts.length === 0" class="text-muted">Aucune tentative de quiz.</p>
+        <div class="table-responsive" *ngIf="certQuizAttempts.length">
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Email</th>
+                <th>Score</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of certQuizAttempts">
+                <td>{{ a.attemptedAt | date:'short' }}</td>
+                <td>{{ a.userEmail }}</td>
+                <td>{{ a.correctAnswers }} / {{ a.totalQuestions }} · {{ a.scorePercentage | number:'1.0-0' }}%</td>
+                <td><span class="badge" [ngClass]="a.passed ? 'bg-success' : 'bg-danger'">{{ a.passed ? 'Réussi' : 'Échoué' }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications (par certification) Panel -->
+<div class="modal-overlay" *ngIf="showNotificationsPanel" (click)="closeNotifications()">
+  <div class="modal-content modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        <i class="fas fa-envelope me-2"></i>Notifications – {{ selectedCertForPanel?.name }}
+      </h5>
+      <button type="button" class="btn-close" (click)="closeNotifications()"></button>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="certNotifications.length === 0" class="text-muted">Aucune notification envoyée.</p>
+      <div class="list-group" *ngIf="certNotifications.length">
+        <div class="list-group-item" *ngFor="let n of certNotifications">
+          <div class="d-flex justify-content-between">
+            <span class="badge" [ngClass]="n.type === 'EXPIRED' ? 'bg-danger' : 'bg-warning'">{{ n.type || 'Info' }}</span>
+            <small class="text-muted">{{ n.sentAt | date:'short' }}</small>
+          </div>
+          <p class="mb-0 mt-1">{{ n.message }}</p>
+          <small *ngIf="n.recipientEmail">→ {{ n.recipientEmail }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Historique des quiz (Admin) Panel -->
+<div class="modal-overlay" *ngIf="showQuizHistoryPanel" (click)="closeQuizHistory()">
+  <div class="modal-content modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        <i class="fas fa-graduation-cap me-2"></i>Historique des quiz
+      </h5>
+      <button type="button" class="btn-close" (click)="closeQuizHistory()"></button>
+    </div>
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+      <p *ngIf="allQuizAttempts.length === 0" class="text-muted">Aucune tentative de quiz.</p>
+      <div class="table-responsive" *ngIf="allQuizAttempts.length">
+        <table class="table table-sm table-hover">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Certification</th>
+              <th>Email</th>
+              <th>Score</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of allQuizAttempts">
+              <td>{{ a.attemptedAt | date:'short' }}</td>
+              <td>{{ a.certification.name || '#' + a.certification.id }}</td>
+              <td>{{ a.userEmail }}</td>
+              <td>{{ a.correctAnswers }} / {{ a.totalQuestions }} · {{ a.scorePercentage | number:'1.0-0' }}%</td>
+              <td><span class="badge" [ngClass]="a.passed ? 'bg-success' : 'bg-danger'">{{ a.passed ? 'Réussi' : 'Échoué' }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toutes les notifications (Admin) Panel -->
+<div class="modal-overlay" *ngIf="showAllNotificationsPanel" (click)="closeAllNotifications()">
+  <div class="modal-content modal-xl" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        <i class="fas fa-bell me-2"></i>Toutes les notifications
+      </h5>
+      <button type="button" class="btn-close" (click)="closeAllNotifications()"></button>
+    </div>
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+      <p *ngIf="allNotifications.length === 0" class="text-muted">Aucune notification.</p>
+      <div class="list-group" *ngIf="allNotifications.length">
+        <div class="list-group-item" *ngFor="let n of allNotifications">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge me-2" [ngClass]="n.type === 'EXPIRED' ? 'bg-danger' : 'bg-warning'">{{ n.type || 'Info' }}</span>
+              <strong>Cert #{{ n.certificationId }}</strong>
+            </div>
+            <small class="text-muted">{{ n.sentAt | date:'short' }}</small>
+          </div>
+          <p class="mb-0 mt-1">{{ n.message }}</p>
+          <small *ngIf="n.recipientEmail" class="text-muted">→ {{ n.recipientEmail }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

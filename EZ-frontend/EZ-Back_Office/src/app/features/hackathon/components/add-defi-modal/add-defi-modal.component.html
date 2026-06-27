@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>Ajouter un Défi</h2>
+
+<form [formGroup]="defiForm" (ngSubmit)="submit()">
+
+<div mat-dialog-content class="form-container">
+
+  <mat-form-field appearance="outline">
+    <mat-label>Titre</mat-label>
+    <input matInput formControlName="title">
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description"></textarea>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Difficulté</mat-label>
+    <mat-select formControlName="difficulty">
+      <mat-option value="easy">Facile</mat-option>
+      <mat-option value="medium">Moyen</mat-option>
+      <mat-option value="hard">Difficile</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Score Max</mat-label>
+    <input type="number" matInput formControlName="scoreMax">
+  </mat-form-field>
+
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="dialogRef.close()">
+  Annuler
+</button>
+  <button mat-raised-button color="primary"
+          type="submit">
+    Ajouter
+  </button>
+</div>
+
+</form>

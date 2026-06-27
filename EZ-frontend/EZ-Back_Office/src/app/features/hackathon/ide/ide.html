@@ -1,0 +1,45 @@
+<div class="ide-layout">
+
+  <!-- Sidebar gauche -->
+  <div class="sidebar">
+    <h2>📘 Problème</h2>
+    <h3>{{ question.title }}</h3>
+
+    <p class="description">
+      {{ question.description }}
+    </p>
+
+    <div class="examples">
+      <h4>Exemple :</h4>
+      <pre>{{ question.example }}</pre>
+    </div>
+
+    <div class="constraints">
+      <h4>Contraintes :</h4>
+      <ul>
+        <li *ngFor="let c of question.constraints">{{ c }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Partie droite -->
+  <div class="main-content">
+
+    <!-- IDE -->
+    <div class="editor-container" #editorContainer></div>
+
+    <!-- Boutons -->
+    <div class="actions">
+      <button (click)="getCode()">📥 Voir Code</button>
+      <app-buttons (run)="runCode($event)"></app-buttons>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <h4>🖥️ Output</h4>
+      <pre>{{ codeOutput }}</pre>
+    </div>
+
+  </div>
+
+</div>

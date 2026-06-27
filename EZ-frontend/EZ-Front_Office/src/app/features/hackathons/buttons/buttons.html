@@ -1,0 +1,8 @@
+<button (click)="onRun()">Run</button>
+<button (click)="save.emit()">Save</button>
+<button (click)="format.emit()">Format</button>
+<select [(ngModel)]="selectedLanguage">
+  <option *ngFor="let lang of languages" [value]="lang.value">
+    {{ lang.label }}
+  </option>
+</select>

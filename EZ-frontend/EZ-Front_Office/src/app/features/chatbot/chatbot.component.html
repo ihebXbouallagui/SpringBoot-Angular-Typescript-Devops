@@ -1,0 +1,58 @@
+<div class="chatbot-container">
+  <div class="chatbot-header">
+    <button class="back-btn" routerLink="/messaging" title="Retour">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <div class="header-info">
+      <div class="bot-avatar">🤖</div>
+      <div class="header-text">
+        <h2>Assistant Virtuel</h2>
+        <span class="status">En ligne</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chatbot-messages" #messagesContainer>
+    <div 
+      *ngFor="let message of messages"
+      class="message-wrapper"
+      [class.user-message]="message.isUser"
+      [class.bot-message]="!message.isUser">
+      
+      <div class="message-bubble">
+        <p class="message-text">{{ message.text }}</p>
+        <span class="message-time">{{ formatTime(message.timestamp) }}</span>
+      </div>
+    </div>
+
+    <div class="typing-indicator" *ngIf="isTyping">
+      <div class="typing-bubble">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chatbot-input">
+    <div class="input-wrapper">
+      <input 
+        type="text" 
+        [(ngModel)]="newMessage"
+        (keyup.enter)="sendMessage()"
+        placeholder="Écrivez votre message..."
+        class="message-input">
+      <button 
+        class="send-btn" 
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim()"
+        title="Envoyer">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

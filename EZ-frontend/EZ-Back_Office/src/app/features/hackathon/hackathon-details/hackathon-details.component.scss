@@ -1,0 +1,215 @@
+.details-container {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+}
+
+/* HERO */
+.hero-section {
+  background: linear-gradient(135deg, #4e73df, #1cc88a);
+  color: white;
+  padding: 60px 30px;
+  text-align: center;
+  position: relative;
+}
+
+.hero-section h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.description {
+  max-width: 700px;
+  margin: auto;
+  opacity: 0.9;
+}
+
+.dates {
+  margin-top: 20px;
+  font-size: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+/* INFO CARDS */
+.info-cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: -40px;
+  padding: 0 20px;
+  flex-wrap: wrap;
+}
+
+.info-card {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  width: 250px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+}
+
+.info-card h3 {
+  margin-bottom: 10px;
+}
+
+.reward {
+  border-top: 5px solid #f6c23e;
+}
+
+.duration {
+  border-top: 5px solid #36b9cc;
+}
+
+/* CHALLENGES */
+.challenges-section {
+  padding: 50px 40px;
+}
+
+.challenges-section h2 {
+  margin-bottom: 30px;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.challenge-card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  transition: 0.3s;
+}
+
+.challenge-card:hover {
+  transform: scale(1.03);
+}
+
+.no-data {
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  text-align: center;
+  color: #777;
+}
+.defis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+/* Card style */
+.defi-card {
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.defi-card:hover {
+  transform: translateY(-6px);
+  border-color: #4e73df;
+}
+
+/* Header */
+.defi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.defi-card h4 {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* Description */
+.defi-description {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Footer */
+.defi-footer {
+  margin-top: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+/* Difficulty badge */
+.difficulty-badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Colors */
+.easy {
+  background: #d4edda;
+  color: #155724;
+}
+
+.medium {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.hard {
+  background: #f8d7da;
+  color: #721c24;
+}
+.add-defi-btn {
+  background: linear-gradient(135deg, #4e73df, #6f42c1) !important;
+  color: white !important;
+  border-radius: 30px !important;
+  padding: 8px 22px !important;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: none;
+}
+
+/* Hover effect */
+.add-defi-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.95;
+}
+.defi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  position: relative;
+}
+
+/* Menu bouton en haut à droite */
+.menu-btn {
+  background: transparent !important;
+   box-shadow: none !important;
+  border: none !important;
+  position :relative;
+  margin-right: -350px;
+  margin-top: -6px;
+}
+.menu-btn:hover {
+  background: rgba(0,0,0,0.04) !important;
+}
+::ng-deep .mat-mdc-icon-button {
+  border: none !important;
+}

@@ -1,0 +1,107 @@
+<section class="public-container animate-fade-in">
+  <div class="public-back-glow"></div>
+  <article class="public-card glass-panel" *ngIf="certificate && !loading">
+    <div class="certificate-watermark">ESPRIT CERTIFIED</div>
+    
+    <header class="public-header">
+      <div class="logo-space">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div class="header-text">
+        <span class="verification-badge">Vérification Officielle</span>
+        <h1>Attestation de Réussite</h1>
+      </div>
+    </header>
+
+    <div class="public-body">
+      <div class="cert-showcase">
+        <div class="cert-icon-wrap">
+          <i class="bi bi-award-fill"></i>
+        </div>
+        <div class="cert-titles">
+          <h3>{{ certificate.certificateTitle }}</h3>
+          <p class="course-label">{{ certificate.courseTitle }}</p>
+
+          <!-- Verified Rating Badge -->
+          <div class="verified-rating-badge" *ngIf="certificate.learnerRating">
+            <div class="stars-mini">
+              <i class="bi bi-star-fill" *ngFor="let s of [1,2,3,4,5].slice(0, certificate.learnerRating)"></i>
+              <i class="bi bi-star" *ngFor="let s of [1,2,3,4,5].slice(certificate.learnerRating)"></i>
+            </div>
+            <span class="rating-text">Avis de l'apprenant</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="public-grid">
+        <div class="grid-item">
+          <label>Diplômé / Apprenant</label>
+          <div class="value value--name">{{ certificate.learnerName || 'Learner Verified' }}</div>
+        </div>
+        <div class="grid-item">
+          <label>Date d'émission</label>
+          <div class="value">{{ certificate.issueDate | date:'fullDate' }}</div>
+        </div>
+        <div class="grid-item">
+          <label>Statut du certificat</label>
+          <div class="value">
+            <span class="tag tag--success status-tag-modern" [attr.data-status]="certificate.certificateStatus">
+              <i class="bi bi-shield-check"></i> {{ certificate.certificateStatus }}
+            </span>
+          </div>
+        </div>
+        <div class="grid-item">
+          <label>ID d'Authentification</label>
+          <div class="value text-mono">#{{ certificate.certificateId }}</div>
+        </div>
+      </div>
+
+      <div class="public-skills" *ngIf="certificate.skills">
+        <h6>Compétences Certifiées</h6>
+        <div class="skills-wrap">
+          <span class="public-skill-tag" *ngFor="let s of certificate.skills.split(',')">
+            {{ s.trim() }}
+          </span>
+        </div>
+      </div>
+
+      <div class="certificate-footer-row">
+        <div class="qr-verification">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ currentUrl }}" alt="QR Verification" class="mini-qr" />
+          <div class="qr-text">
+            <strong>QR SCAN</strong>
+            <span>Vérification mobile</span>
+          </div>
+        </div>
+
+        <div class="certificate-seal-container">
+          <div class="certificate-seal">
+            <div class="seal-inner">
+              <i class="bi bi-patch-check"></i>
+              <span class="seal-text">Authentifié</span>
+              <span class="seal-brand">ESPRIT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="verification-footer">
+        <p><i class="bi bi-info-circle"></i> Ce document est une attestation numérique officielle générée par Esprit. Toute falsification est passible de poursuites.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- Error State -->
+  <div class="error-panel glass-panel animate-slide-up" *ngIf="error && !loading">
+    <div class="error-icon"><i class="bi bi-x-octagon"></i></div>
+    <h2>Accès Refusé / Invalide</h2>
+    <p>{{ error }}</p>
+    <a href="https://esprit.tn" class="btn-home">Retour à Esprit</a>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-panel" *ngIf="loading">
+    <div class="premium-loader"></div>
+    <p>Validation du certificat...</p>
+  </div>
+</section>

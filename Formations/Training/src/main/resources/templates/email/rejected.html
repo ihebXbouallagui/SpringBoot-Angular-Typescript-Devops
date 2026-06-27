@@ -1,0 +1,67 @@
+<!-- src/main/resources/templates/email/rejected.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Information suggestion</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f4f7fb; padding: 20px; }
+        .email-container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%); padding: 40px 30px; text-align: center; }
+        .logo { width: 120px; margin-bottom: 20px; }
+        .header h1 { color: white; font-size: 28px; margin-bottom: 10px; }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 18px; color: #0f172a; margin-bottom: 20px; font-weight: 600; }
+        .badge-rejected { background: #fee2e2; color: #991b1b; padding: 8px 20px; border-radius: 30px; display: inline-block; font-weight: bold; margin: 20px 0; }
+        .admin-comment { background: #fef2f2; border-left: 4px solid #ef4444; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .admin-comment strong { color: #991b1b; }
+        .encouragement { background: #fef3c7; padding: 20px; border-radius: 8px; margin: 25px 0; }
+        .encouragement strong { color: #92400e; }
+        .btn { display: inline-block; background: #64748b; color: white; text-decoration: none; padding: 12px 30px; border-radius: 30px; font-weight: 600; }
+        .footer { background: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0; color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <img src="https://ez-learning.com/assets/images/email/logo-ez.png" alt="EZ-Learning" class="logo">
+        <h1>📝 Information</h1>
+    </div>
+
+    <div class="content">
+        <div class="greeting">
+            Bonjour <span th:text="${clientName}">Client</span>,
+        </div>
+
+        <p style="margin-bottom: 15px;">
+            Nous avons étudié avec attention votre suggestion pour la formation
+            <strong th:text="${suggestionTitle}">"Titre formation"</strong>.
+        </p>
+
+        <div class="badge-rejected">✗ Non retenue</div>
+
+        <div class="admin-comment" th:if="${adminComment != null}">
+            <strong>💬 Commentaire de notre équipe :</strong>
+            <p style="margin-top: 10px;" th:text="${adminComment}">Commentaire admin</p>
+        </div>
+
+        <div class="encouragement">
+            <strong style="display: block; margin-bottom: 10px;">💪 Ne vous découragez pas !</strong>
+            <p>Chaque suggestion nous aide à améliorer la plateforme.
+                Nous vous encourageons à continuer de nous soumettre vos idées !</p>
+        </div>
+
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="https://ez-learning.com/courses" class="btn">
+                Explorer d'autres formations
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        Nous espérons avoir de vos nouvelles très bientôt !
+    </div>
+</div>
+</body>
+</html>

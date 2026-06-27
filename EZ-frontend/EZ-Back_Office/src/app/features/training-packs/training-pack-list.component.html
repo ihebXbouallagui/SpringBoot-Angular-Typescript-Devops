@@ -1,0 +1,178 @@
+<section class="container-fluid py-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="fs-2 fw-bold text-dark m-0">Gestion des Packs de Formation</h1>
+    <button type="button" class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2 rounded-3 shadow-sm" (click)="create()">
+      <svg style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Nouveau Pack
+    </button>
+  </header>
+
+  @if (loading) {
+    <div class="d-flex justify-content-center py-5">
+      <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+  }
+
+  @if (error) {
+    <div class="alert alert-danger shadow-sm d-flex align-items-center gap-2 rounded-3 border-start border-danger border-4" role="alert">
+      <svg style="width: 24px; height: 24px;" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+      </svg>
+      <div>{{ error }}</div>
+    </div>
+  }
+
+  @if (!loading && trainingPacks.length) {
+    <div class="d-flex flex-column gap-3">
+      @for (pack of trainingPacks; track pack.idTrainingPack) {
+        <div class="card border-0 shadow-sm rounded-4 hover-lift-subtle transition-all">
+          <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-4">
+              <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                  <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fs-6">
+                    #{{ pack.idTrainingPack }}
+                  </span>
+                  <h3 class="fs-4 fw-bold text-dark m-0">{{ pack.titlePack }}</h3>
+                  @if (pack.level) {
+                    <span class="badge rounded-pill px-3 py-2 fs-6"
+                          [class.bg-success]="pack.level === 'Débutant'"
+                          [class.text-white]="pack.level === 'Débutant'"
+                          [class.bg-info]="pack.level === 'Intermédiaire'"
+                          [class.text-white]="pack.level === 'Intermédiaire'"
+                          [class.bg-purple]="pack.level === 'Avancé'"
+                          [class.text-white]="pack.level === 'Avancé'">
+                      {{ getLevelIcon(pack.level) }} {{ pack.level }}
+                    </span>
+                  }
+                  @if (pack.expireDate) {
+                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2 d-flex align-items-center gap-1 fs-6">
+                      <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                      </svg>
+                      Expire le {{ pack.expireDate | date:'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  }
+                </div>
+                <p class="text-muted mb-4 fs-5">{{ pack.descriptionPack || 'Aucune description' }}</p>
+                
+                <div class="d-flex flex-wrap gap-2">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-3"
+                    (click)="toggleContents(pack)">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    {{ pack.showContents ? 'Masquer' : 'Voir' }} les contenus
+                    @if (pack.contents && pack.contents.length > 0) {
+                      <span class="badge bg-primary rounded-pill ms-1">{{ pack.contents.length }}</span>
+                    }
+                  </button>
+                  
+                  <button 
+                    type="button" 
+                    class="btn btn-success d-flex align-items-center gap-2 rounded-3"
+                    (click)="edit(pack.idTrainingPack)">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Modifier
+                  </button>
+                  
+                  <button 
+                    type="button" 
+                    class="btn btn-danger d-flex align-items-center gap-2 rounded-3"
+                    (click)="delete(pack.idTrainingPack)">
+                    <svg style="width: 18px; height: 18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            @if (pack.showContents) {
+              <div class="mt-4 pt-4 border-top">
+                <h4 class="fs-5 fw-semibold text-dark mb-3 d-flex align-items-center gap-2">
+                  <svg style="width: 22px; height: 22px;" class="text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  Contenus du Pack
+                </h4>
+                
+                @if (pack.contents && pack.contents.length > 0) {
+                  <div class="d-flex flex-column gap-2">
+                    @for (content of pack.contents; track content.idContentPack) {
+                      <div class="p-3 bg-light rounded-3 border">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                          <div>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                              <span class="badge bg-secondary text-white rounded-1">
+                                ID: {{ content.idContentPack }}
+                              </span>
+                              @if (content.idFormation) {
+                                <span class="badge bg-info text-dark rounded-1 d-flex align-items-center gap-1">
+                                  <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                                  </svg>
+                                  Formation: {{ content.idFormation }}
+                                </span>
+                              }
+                              @if (content.idCertification) {
+                                <span class="badge bg-success text-white rounded-1 d-flex align-items-center gap-1">
+                                  <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                  </svg>
+                                  Certification: {{ content.idCertification }}
+                                </span>
+                              }
+                            </div>
+                            <p class="text-muted m-0 small">{{ content.descriptionContent || 'Aucune description' }}</p>
+                          </div>
+                          <button 
+                            type="button" 
+                            class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+                            (click)="deleteContent(pack.idTrainingPack!, content.idContentPack)">
+                            <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            Supprimer
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="text-center py-4 bg-light rounded-3 border text-muted">
+                    <svg style="width: 48px; height: 48px;" class="mx-auto mb-2 text-secondary opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <p class="m-0">Aucun contenu dans ce pack</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!loading && !trainingPacks.length) {
+    <div class="text-center py-5">
+      <svg style="width: 80px; height: 80px;" class="mx-auto mb-3 text-secondary opacity-25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+      </svg>
+      <p class="fs-4 text-muted mb-4">Aucun pack de formation trouvé</p>
+      <button type="button" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm" (click)="create()">
+        Créer votre premier pack
+      </button>
+    </div>
+  }
+</section>

@@ -1,0 +1,186 @@
+<!-- src/app/features/courses/components/quiz-form/quiz-form.component.html -->
+<div class="modal-overlay" (click)="cancel()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="header-icon">
+          <i class="fas" [class.fa-plus-circle]="!isEditing" [class.fa-edit]="isEditing"></i>
+        </div>
+        <h2>{{ isEditing ? 'Modifier le quiz' : 'Nouveau quiz' }}</h2>
+        <button class="close-btn" (click)="cancel()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="progress-steps">
+        <div class="step" [class.active]="currentStep === 'info'">
+          <span class="step-number">1</span>
+          <span class="step-label">Infos</span>
+        </div>
+        <div class="step" [class.active]="currentStep === 'questions'">
+          <span class="step-number">2</span>
+          <span class="step-label">Questions</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Étape 1: Informations -->
+        <div *ngIf="currentStep === 'info'" class="info-step">
+          <div class="form-group">
+            <label>Titre du quiz <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="quizForm.title" 
+                   placeholder="e.g., Quiz Spring Boot - Module 1"
+                   class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea [(ngModel)]="quizForm.description" rows="3"
+                      placeholder="Décrivez l'objectif du quiz..."
+                      class="form-control"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Score requis (%) *</label>
+              <input type="number" [(ngModel)]="quizForm.passingScore" 
+                     min="0" max="100" class="form-control">
+            </div>
+            <div class="form-group half">
+              <label>Tentatives max</label>
+              <input type="number" [(ngModel)]="quizForm.maxAttempts" 
+                     min="1" max="10" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Temps limite (minutes)</label>
+            <input type="number" [(ngModel)]="quizForm.timeLimit" 
+                   min="1" placeholder="60" class="form-control">
+          </div>
+        </div>
+
+        <!-- Étape 2: Questions -->
+        <div *ngIf="currentStep === 'questions'" class="questions-step">
+          <div class="questions-header">
+            <h3>Questions</h3>
+            <button class="btn-add-question" (click)="addQuestion()">
+              <i class="fas fa-plus"></i> Ajouter
+            </button>
+          </div>
+
+          <div *ngIf="error" class="error-message">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+          </div>
+
+          <div class="questions-list">
+            <div *ngFor="let question of quizForm.questions; let i = index" 
+                 class="question-card">
+              
+              <div class="question-header">
+                <span class="question-number">Q{{ i + 1 }}</span>
+                <button class="btn-remove" (click)="removeQuestion(i)"
+                        *ngIf="quizForm.questions!.length > 1">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label>Question</label>
+                <textarea [(ngModel)]="question.text" rows="2"
+                          class="form-control"></textarea>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group half">
+                  <label>Type</label>
+                  <select [(ngModel)]="question.type" 
+                          (change)="onQuestionTypeChange(question)"
+                          class="form-control">
+                    <option *ngFor="let t of questionTypes" [value]="t.value">
+                      {{ t.label }}
+                    </option>
+                  </select>
+                </div>
+                <div class="form-group half">
+                  <label>Points</label>
+                  <input type="number" [(ngModel)]="question.points" 
+                         min="1" max="10" class="form-control">
+                </div>
+              </div>
+
+              <!-- Choix pour SINGLE/MULTIPLE -->
+              <div *ngIf="question.type !== 'TRUE_FALSE'" class="choices">
+                <label>Réponses</label>
+                <div *ngFor="let choice of question.choices; let j = index" 
+                     class="choice-item">
+                  <input type="text" [(ngModel)]="choice.text" 
+                         [placeholder]="'Choix ' + (j + 1)"
+                         class="form-control">
+                  <label class="checkbox">
+                    <input type="checkbox" [(ngModel)]="choice.isCorrect">
+                    Correct
+                  </label>
+                  <button class="btn-remove-choice" 
+                          (click)="removeChoice(question, j)"
+                          *ngIf="question.choices.length > 2">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <button class="btn-add-choice" (click)="addChoice(question)">
+                  + Ajouter un choix
+                </button>
+              </div>
+
+              <!-- TRUE/FALSE -->
+              <div *ngIf="question.type === 'TRUE_FALSE'" class="true-false">
+                <div class="choice-item">
+                  <span>Vrai</span>
+                  <label class="checkbox">
+                    <input type="radio" [name]="'tf-' + i"
+                           [checked]="question.choices[0]?.isCorrect"
+                           (change)="question.choices[0].isCorrect = true; question.choices[1].isCorrect = false">
+                    Correct
+                  </label>
+                </div>
+                <div class="choice-item">
+                  <span>Faux</span>
+                  <label class="checkbox">
+                    <input type="radio" [name]="'tf-' + i"
+                           [checked]="question.choices[1]?.isCorrect"
+                           (change)="question.choices[1].isCorrect = true; question.choices[0].isCorrect = false">
+                    Correct
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancel()">Annuler</button>
+        
+        <div *ngIf="currentStep === 'info'">
+          <button class="btn btn-primary" (click)="nextStep()"
+                  [disabled]="!isInfoValid()">
+            Suivant <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div *ngIf="currentStep === 'questions'">
+          <button class="btn btn-secondary" (click)="prevStep()">
+            <i class="fas fa-arrow-left"></i> Retour
+          </button>
+          <button class="btn btn-primary" (click)="saveQuiz()"
+                  [disabled]="isLoading || !isQuizValid()">
+            <i class="fas" [class.fa-spinner]="isLoading" [class.fa-save]="!isLoading"></i>
+            {{ isLoading ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

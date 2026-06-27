@@ -1,0 +1,278 @@
+<div class="apply-container">
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Application Form -->
+  <div class="apply-content" *ngIf="!loading && job">
+    <!-- Header -->
+    <div class="apply-header">
+      <button class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i>
+        Retour
+      </button>
+    </div>
+
+    <!-- Job Info Card -->
+    <div class="job-info-card">
+      <div class="job-info-header">
+        <div class="company-logo">
+          <i class="fas fa-building"></i>
+        </div>
+        <div>
+          <h2>{{ job.nameJoboffer }}</h2>
+          <p class="company-name">{{ job.company?.nameCompany }}</p>
+          <p class="company-location" *ngIf="job.company?.cityCompany">
+            <i class="fas fa-map-marker-alt"></i>
+            {{ job.company?.cityCompany }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Application Form -->
+    <div class="form-card">
+      <h1 class="form-title">
+        <i class="fas fa-paper-plane"></i>
+        Postuler à cette offre
+      </h1>
+      <p class="form-subtitle">Remplissez le formulaire ci-dessous pour soumettre votre candidature</p>
+
+      <form [formGroup]="postulationForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="nameEtudiantP">
+            <i class="fas fa-user"></i>
+            Nom complet
+          </label>
+          <input
+            type="text"
+            id="nameEtudiantP"
+            formControlName="nameEtudiantP"
+            placeholder="Ex: Jean Dupont"
+            class="form-control"
+            [class.error]="f['nameEtudiantP'].invalid && f['nameEtudiantP'].touched"
+          />
+          <div class="error-message" *ngIf="f['nameEtudiantP'].invalid && f['nameEtudiantP'].touched">
+            <span *ngIf="f['nameEtudiantP'].errors?.['required']">Le nom est requis</span>
+            <span *ngIf="f['nameEtudiantP'].errors?.['minlength']">Minimum 3 caractères</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cvEtudiantP">
+            <i class="fas fa-file-pdf"></i>
+            Lien CV (URL)
+          </label>
+          <div class="cv-input-group">
+            <input
+              type="url"
+              id="cvEtudiantP"
+              formControlName="cvEtudiantP"
+              placeholder="https://drive.google.com/..."
+              class="form-control"
+              [class.error]="f['cvEtudiantP'].invalid && f['cvEtudiantP'].touched"
+            />
+            <button type="button" class="btn-create-cv" (click)="openCvModal()">
+              <i class="fas fa-file-alt"></i> CRÉER UN CV
+            </button>
+          </div>
+          <small class="form-hint">Lien vers votre CV ou créez-en un nouveau</small>
+          <div class="error-message" *ngIf="f['cvEtudiantP'].invalid && f['cvEtudiantP'].touched">
+            <span *ngIf="f['cvEtudiantP'].errors?.['required']">Le CV est requis</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="coverLetterP">
+            <i class="fas fa-envelope"></i>
+            Lettre de motivation
+          </label>
+          <textarea
+            id="coverLetterP"
+            formControlName="coverLetterP"
+            rows="8"
+            placeholder="Expliquez pourquoi vous êtes le candidat idéal pour ce poste..."
+            class="form-control"
+            [class.error]="f['coverLetterP'].invalid && f['coverLetterP'].touched"
+          ></textarea>
+          <div class="char-counter">
+            {{ f['coverLetterP'].value?.length || 0 }} / 1000 caractères
+          </div>
+          <div class="error-message" *ngIf="f['coverLetterP'].invalid && f['coverLetterP'].touched">
+            <span *ngIf="f['coverLetterP'].errors?.['required']">La lettre de motivation est requise</span>
+            <span *ngIf="f['coverLetterP'].errors?.['minlength']">Minimum 50 caractères</span>
+            <span *ngIf="f['coverLetterP'].errors?.['maxlength']">Maximum 1000 caractères</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" (click)="goBack()" class="btn-cancel">
+            <i class="fas fa-times"></i>
+            Annuler
+          </button>
+          <button type="submit" [disabled]="!postulationForm.valid || submitting" class="btn-submit">
+            <i class="fas fa-paper-plane"></i>
+            {{ submitting ? 'Envoi en cours...' : 'Envoyer ma candidature' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal de création de CV -->
+<div class="cv-modal-overlay" *ngIf="showCvModal" (click)="closeCvModal()">
+  <div class="cv-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Créer votre CV</h2>
+      <button class="close-btn" (click)="closeCvModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Bouton Adapter le CV -->
+      <div class="adapt-cv-section">
+        <button type="button" class="btn-adapt-cv" (click)="adaptCvToJob()">
+          <i class="fas fa-magic"></i>
+          <div class="btn-content">
+            <span class="btn-title">Adapter le CV à l'offre</span>
+            <span class="btn-subtitle">Suggestions intelligentes basées sur l'offre d'emploi</span>
+          </div>
+        </button>
+      </div>
+
+      <form [formGroup]="cvForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fullName">Nom complet *</label>
+            <input
+              type="text"
+              id="fullName"
+              formControlName="fullName"
+              class="form-control"
+              placeholder="Ex: Ahmed Ben Ali"
+              [class.is-invalid]="cvf['fullName'].invalid && cvf['fullName'].touched">
+            <div class="error-message" *ngIf="cvf['fullName'].invalid && cvf['fullName'].touched">
+              <span *ngIf="cvf['fullName'].errors?.['required']">Le nom est requis</span>
+              <span *ngIf="cvf['fullName'].errors?.['minlength']">Minimum 3 caractères</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-control"
+              placeholder="exemple@email.com"
+              [class.is-invalid]="cvf['email'].invalid && cvf['email'].touched">
+            <div class="error-message" *ngIf="cvf['email'].invalid && cvf['email'].touched">
+              <span *ngIf="cvf['email'].errors?.['required']">L'email est requis</span>
+              <span *ngIf="cvf['email'].errors?.['email']">Email invalide</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Téléphone *</label>
+            <input
+              type="tel"
+              id="phone"
+              formControlName="phone"
+              class="form-control"
+              placeholder="12345678"
+              [class.is-invalid]="cvf['phone'].invalid && cvf['phone'].touched">
+            <div class="error-message" *ngIf="cvf['phone'].invalid && cvf['phone'].touched">
+              <span *ngIf="cvf['phone'].errors?.['required']">Le téléphone est requis</span>
+              <span *ngIf="cvf['phone'].errors?.['pattern']">Minimum 8 chiffres</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Adresse *</label>
+            <input
+              type="text"
+              id="address"
+              formControlName="address"
+              class="form-control"
+              placeholder="Ville, Pays"
+              [class.is-invalid]="cvf['address'].invalid && cvf['address'].touched">
+            <div class="error-message" *ngIf="cvf['address'].invalid && cvf['address'].touched">
+              <span>L'adresse est requise</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="education">Formation *</label>
+          <textarea
+            id="education"
+            formControlName="education"
+            class="form-control"
+            rows="3"
+            placeholder="Ex: Licence en Informatique - Université de Tunis (2020-2023)"
+            [class.is-invalid]="cvf['education'].invalid && cvf['education'].touched"></textarea>
+          <div class="error-message" *ngIf="cvf['education'].invalid && cvf['education'].touched">
+            <span *ngIf="cvf['education'].errors?.['required']">La formation est requise</span>
+            <span *ngIf="cvf['education'].errors?.['minlength']">Minimum 10 caractères</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="experience">Expérience professionnelle *</label>
+          <textarea
+            id="experience"
+            formControlName="experience"
+            class="form-control"
+            rows="4"
+            placeholder="Ex: Développeur Web - Entreprise XYZ (2023-2024)&#10;- Développement d'applications web&#10;- Travail en équipe"
+            [class.is-invalid]="cvf['experience'].invalid && cvf['experience'].touched"></textarea>
+          <div class="error-message" *ngIf="cvf['experience'].invalid && cvf['experience'].touched">
+            <span *ngIf="cvf['experience'].errors?.['required']">L'expérience est requise</span>
+            <span *ngIf="cvf['experience'].errors?.['minlength']">Minimum 10 caractères</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="skills">Compétences *</label>
+          <textarea
+            id="skills"
+            formControlName="skills"
+            class="form-control"
+            rows="3"
+            placeholder="Ex: JavaScript, Angular, Node.js, MongoDB, Git"
+            [class.is-invalid]="cvf['skills'].invalid && cvf['skills'].touched"></textarea>
+          <div class="error-message" *ngIf="cvf['skills'].invalid && cvf['skills'].touched">
+            <span *ngIf="cvf['skills'].errors?.['required']">Les compétences sont requises</span>
+            <span *ngIf="cvf['skills'].errors?.['minlength']">Minimum 10 caractères</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="languages">Langues *</label>
+          <input
+            type="text"
+            id="languages"
+            formControlName="languages"
+            class="form-control"
+            placeholder="Ex: Arabe (natif), Français (courant), Anglais (intermédiaire)"
+            [class.is-invalid]="cvf['languages'].invalid && cvf['languages'].touched">
+          <div class="error-message" *ngIf="cvf['languages'].invalid && cvf['languages'].touched">
+            <span>Les langues sont requises</span>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="closeCvModal()">Annuler</button>
+      <button type="button" class="btn-primary" (click)="generateCV()" [disabled]="cvForm.invalid">
+        <i class="icon">📥</i> Générer et Télécharger CV
+      </button>
+    </div>
+  </div>
+</div>

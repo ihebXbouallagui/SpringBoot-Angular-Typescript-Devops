@@ -1,0 +1,69 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< tn.esprit:Training >-------------------------
+[INFO] Building Training 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ Training ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ Training ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ Training ---
+[INFO] skip non existing resourceDirectory C:\Users\user\Desktop\Ez-Learning(Training)\Formations\Training\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ Training ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Controllres/QuizAttemptControllerTest.java:[63,28] cannot find symbol
+  symbol:   method isPassed()
+  location: variable response of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Controllres/QuizAttemptControllerTest.java:[79,28] cannot find symbol
+  symbol:   method isPassed()
+  location: variable response of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/LessonServiceTest.java:[84,13] cannot find symbol
+  symbol:   method hasMessageContaining(java.lang.String)
+  location: class org.assertj.core.api.ObjectAssert<org.assertj.core.api.AbstractThrowableAssert<capture#1 of ?,capture#2 of ? extends java.lang.Throwable>>
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/QuizAttemptServiceTest.java:[82,26] cannot find symbol
+  symbol:   method isPassed()
+  location: variable result of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/QuizAttemptServiceTest.java:[106,26] cannot find symbol
+  symbol:   method isPassed()
+  location: variable result of type tn.esprit.training.DTO.QuizResultDTO
+[INFO] 5 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.043 s
+[INFO] Finished at: 2026-04-09T13:46:16+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project Training: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Controllres/QuizAttemptControllerTest.java:[63,28] cannot find symbol
+[ERROR]   symbol:   method isPassed()
+[ERROR]   location: variable response of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Controllres/QuizAttemptControllerTest.java:[79,28] cannot find symbol
+[ERROR]   symbol:   method isPassed()
+[ERROR]   location: variable response of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/LessonServiceTest.java:[84,13] cannot find symbol
+[ERROR]   symbol:   method hasMessageContaining(java.lang.String)
+[ERROR]   location: class org.assertj.core.api.ObjectAssert<org.assertj.core.api.AbstractThrowableAssert<capture#1 of ?,capture#2 of ? extends java.lang.Throwable>>
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/QuizAttemptServiceTest.java:[82,26] cannot find symbol
+[ERROR]   symbol:   method isPassed()
+[ERROR]   location: variable result of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] /C:/Users/user/Desktop/Ez-Learning(Training)/Formations/Training/src/test/java/tn/esprit/training/Services/QuizAttemptServiceTest.java:[106,26] cannot find symbol
+[ERROR]   symbol:   method isPassed()
+[ERROR]   location: variable result of type tn.esprit.training.DTO.QuizResultDTO
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,15 @@
+package tn.esprit.ezlearning;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableScheduling
+public class EzLearningApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(EzLearningApplication.class, args);
+	}
+
+}

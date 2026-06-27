@@ -1,0 +1,141 @@
+<div class="jobs-container">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <i class="fas fa-briefcase"></i>
+        Trouvez votre prochain emploi
+      </h1>
+      <p class="hero-subtitle">
+        Découvrez des opportunités de carrière passionnantes adaptées à vos compétences
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">{{ jobs.length }}</span>
+          <span class="stat-label">Offres disponibles</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getUniqueCompanies() }}</span>
+          <span class="stat-label">Entreprises</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement des offres...</p>
+  </div>
+
+  <!-- Action Button -->
+  <div class="action-buttons" *ngIf="!loading">
+    <button class="btn-cv-matcher" (click)="navigateToCvMatcher()">
+      <i class="fas fa-search-location"></i>
+      Voir les Offres Compatibles avec CV
+    </button>
+  </div>
+
+  <!-- Jobs Grid -->
+  <div class="jobs-grid" *ngIf="!loading && filteredJobs.length > 0">
+    <div class="job-card" *ngFor="let job of filteredJobs">
+      <!-- Company Badge -->
+      <div class="company-badge" *ngIf="job.company">
+        <div class="company-logo">
+          <i class="fas fa-building"></i>
+        </div>
+        <div class="company-info">
+          <h3>{{ job.company.nameCompany }}</h3>
+          <p *ngIf="job.company.cityCompany || job.company.locationCompany">
+            <i class="fas fa-map-marker-alt"></i>
+            <span *ngIf="job.company.cityCompany">{{ job.company.cityCompany }}</span>
+            <span *ngIf="job.company.cityCompany && job.company.locationCompany"> - </span>
+            <span *ngIf="job.company.locationCompany">{{ job.company.locationCompany }}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Job Title -->
+      <h2 class="job-title">{{ job.nameJoboffer }}</h2>
+
+      <!-- Job Description -->
+      <p class="job-description">{{ job.descriptionOffer }}</p>
+
+      <!-- Job Details -->
+      <div class="job-details">
+        <div class="detail-badge location" 
+             *ngIf="job.company?.cityCompany || job.company?.locationCompany"
+             (click)="showLocationOnMap(job.company?.locationCompany || job.company?.cityCompany || '', job.company)"
+             style="cursor: pointer;">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>
+            <span *ngIf="job.company?.cityCompany">{{ job.company?.cityCompany }}</span>
+            <span *ngIf="job.company?.cityCompany && job.company?.locationCompany"> - </span>
+            <span *ngIf="job.company?.locationCompany">{{ job.company?.locationCompany }}</span>
+          </span>
+        </div>
+        <div class="detail-badge contract">
+          <i class="fas fa-clock"></i>
+          <span>{{ job.contratTypeoffer || 'Non spécifié' }}</span>
+        </div>
+        <div class="detail-badge salary">
+          <i class="fas fa-money-bill-wave"></i>
+          <span>{{ job.offerSalary || 'À négocier' }}</span>
+        </div>
+      </div>
+
+      <!-- Skills -->
+      <div class="skills-section" *ngIf="job.skillsOffer">
+        <div class="skill-tag" *ngFor="let skill of job.skillsOffer.split(',')">
+          {{ skill.trim() }}
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="job-footer">
+        <div class="footer-info">
+          <span class="deadline-badge" *ngIf="job.deadlineOffer">
+            <i class="fas fa-hourglass-end"></i>
+            {{ getDaysRemaining(job.deadlineOffer) }} jours restants
+          </span>
+          <span class="applicants-badge">
+            <i class="fas fa-users"></i>
+            {{ job.postulationNumber || 0 }} candidatures
+          </span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn-details" (click)="viewJobDetail(job.idJoboffer)">
+            <i class="fas fa-info-circle"></i>
+            Détails
+          </button>
+          <button class="btn-apply" (click)="applyToJob(job)">
+            <i class="fas fa-paper-plane"></i>
+            Postuler
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && filteredJobs.length === 0">
+    <i class="fas fa-briefcase"></i>
+    <h2>Aucune offre disponible</h2>
+    <p>Revenez bientôt pour découvrir de nouvelles opportunités</p>
+  </div>
+
+  <!-- Map Section -->
+  <div class="map-section" id="map-section" *ngIf="showMap">
+    <div class="map-header">
+      <h2>
+        <i class="fas fa-map-marked-alt"></i>
+        Localisation de l'entreprise
+      </h2>
+      <button class="btn-close-map" (click)="closeMap()">
+        <i class="fas fa-times"></i>
+        Fermer
+      </button>
+    </div>
+    <div id="map" class="map-container"></div>
+  </div>
+</div>

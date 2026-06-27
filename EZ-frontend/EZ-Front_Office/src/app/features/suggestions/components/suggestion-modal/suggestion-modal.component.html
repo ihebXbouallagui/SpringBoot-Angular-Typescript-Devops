@@ -1,0 +1,208 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+
+    <!-- Formulaire -->
+    <div class="modal-content" *ngIf="currentStep === 'form'">
+      <div class="modal-header">
+        <div class="header-icon">
+          <i class="fas fa-lightbulb"></i>
+        </div>
+        <h2>Suggérer une formation</h2>
+        <button class="close-btn" (click)="closeModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="info-banner">
+          <i class="fas fa-info-circle"></i>
+          <p>Partagez votre idée de formation avec nous !</p>
+        </div>
+
+        <form>
+
+          <!-- Titre -->
+          <div class="form-group">
+            <label>Titre de la formation <span class="required">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="suggestionForm.title"
+              name="title"
+              placeholder="ex: Spring Boot Avancé"
+              class="form-control"
+              [class.field-error]="isTitleInvalid()"
+              (blur)="touch('title')"
+            >
+            <div class="field-error-msg" *ngIf="isTitleInvalid()">
+              <i class="fas fa-exclamation-circle"></i>
+              Le titre doit contenir au moins 3 caractères
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label>Description</label>
+            <textarea
+              [(ngModel)]="suggestionForm.description"
+              name="description"
+              rows="3"
+              placeholder="Décrivez la formation..."
+              class="form-control"
+              [class.field-error]="isDescriptionInvalid()"
+              (blur)="touch('description')"
+            ></textarea>
+            <div class="field-error-msg" *ngIf="isDescriptionInvalid()">
+              <i class="fas fa-exclamation-circle"></i>
+              La description doit contenir au moins 10 caractères
+            </div>
+          </div>
+
+          <!-- Niveau + Prix -->
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Niveau</label>
+              <select [(ngModel)]="suggestionForm.level" name="level" class="form-control">
+                <option value="">Sélectionner</option>
+                <option value="Beginner">Débutant</option>
+                <option value="Intermediate">Intermédiaire</option>
+                <option value="Advanced">Avancé</option>
+              </select>
+            </div>
+
+            <div class="form-group half">
+              <label>Prix (DT)</label>
+              <input
+                type="number"
+                [(ngModel)]="suggestionForm.price"
+                name="price"
+                placeholder="499"
+                class="form-control"
+                [class.field-error]="isPriceInvalid()"
+                (blur)="touch('price')"
+                min="0"
+                step="1"
+              >
+              <div class="field-error-msg" *ngIf="isPriceInvalid()">
+                <i class="fas fa-exclamation-circle"></i>
+                {{ getPriceError() }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Prérequis -->
+          <div class="form-group">
+            <label>Prérequis</label>
+            <textarea
+              [(ngModel)]="suggestionForm.prerequisites"
+              name="prerequisites"
+              rows="2"
+              placeholder="Connaissances nécessaires..."
+              class="form-control"
+            ></textarea>
+          </div>
+
+          <!-- Raisons -->
+          <div class="form-group">
+            <label>Pourquoi cette formation ?</label>
+            <textarea
+              [(ngModel)]="suggestionForm.reasons"
+              name="reasons"
+              rows="2"
+              placeholder="Expliquez pourquoi cette formation serait utile..."
+              class="form-control"
+            ></textarea>
+          </div>
+
+          <h3>Vos coordonnées</h3>
+
+          <!-- Nom -->
+          <div class="form-group">
+            <label>Nom complet <span class="required">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="suggestionForm.clientName"
+              name="clientName"
+              placeholder="Jean Dupont"
+              class="form-control"
+              [class.field-error]="isClientNameInvalid()"
+              (blur)="touch('clientName')"
+            >
+            <div class="field-error-msg" *ngIf="isClientNameInvalid()">
+              <i class="fas fa-exclamation-circle"></i>
+              {{ getClientNameError() }}
+            </div>
+          </div>
+
+          <!-- Email + Téléphone -->
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Email <span class="required">*</span></label>
+              <input
+                type="email"
+                [(ngModel)]="suggestionForm.clientEmail"
+                name="clientEmail"
+                placeholder="jean@email.com"
+                class="form-control"
+                [class.field-error]="isEmailInvalid()"
+                (blur)="touch('clientEmail')"
+              >
+              <div class="field-error-msg" *ngIf="isEmailInvalid()">
+                <i class="fas fa-exclamation-circle"></i>
+                Adresse email invalide
+              </div>
+            </div>
+
+            <div class="form-group half">
+              <label>Téléphone</label>
+              <input
+                type="tel"
+                [(ngModel)]="suggestionForm.clientPhone"
+                name="clientPhone"
+                placeholder="55 123 456"
+                class="form-control"
+                [class.field-error]="isPhoneInvalid()"
+                (blur)="touch('clientPhone')"
+              >
+              <div class="field-error-msg" *ngIf="isPhoneInvalid()">
+                <i class="fas fa-exclamation-circle"></i>
+                Numéro invalide (chiffres uniquement, 8–15 caractères)
+              </div>
+            </div>
+          </div>
+
+          <!-- Erreur globale -->
+          <div class="error-message" *ngIf="error">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error }}
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="submitSuggestion()"
+          [disabled]="isLoading"
+        >
+          <i class="fas" [class.fa-spinner]="isLoading" [class.fa-paper-plane]="!isLoading"></i>
+          {{ isLoading ? 'Envoi...' : 'Envoyer' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Succès -->
+    <div class="modal-content success-content" *ngIf="currentStep === 'success'">
+      <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h2>Merci !</h2>
+      <p>Votre suggestion a été envoyée avec succès.</p>
+      <p>Nous vous contacterons sur : <strong>{{ suggestionForm.clientEmail }}</strong></p>
+      <button class="btn btn-primary" (click)="closeModal()">Fermer</button>
+    </div>
+
+  </div>
+</div>

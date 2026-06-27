@@ -1,0 +1,163 @@
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center bg-gradient-to-br from-primary-50 to-white overflow-hidden">
+  <!-- Animated background -->
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-80 h-80 bg-primary-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-float"></div>
+    <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-float animation-delay-2000"></div>
+  </div>
+
+  <div class="container-custom relative z-10">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <h1 class="hero-title text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+          Votre plateforme intelligente de
+          <span class="text-primary-600">formation, certification et recrutement</span>
+        </h1>
+        <p class="hero-subtitle text-xl text-gray-600 mb-8">
+          EZ-Learning vous accompagne dans votre développement professionnel 
+          avec des formations certifiantes et un matching intelligent avec les entreprises.
+        </p>
+        <div class="hero-buttons flex flex-wrap gap-4">
+          <a routerLink="/courses" class="btn-primary group">
+            Explorer les formations
+            <span class="inline-block transition-transform group-hover:translate-x-2">→</span>
+          </a>
+          <a routerLink="/register" class="btn-secondary">
+            Commencer gratuitement
+          </a>
+        </div>
+        
+        <!-- Stats mini -->
+        <div class="flex items-center gap-8 mt-12">
+          <div class="flex -space-x-2">
+            <img src="https://randomuser.me/api/portraits/women/44.jpg" 
+                 class="w-10 h-10 rounded-full border-2 border-white">
+            <img src="https://randomuser.me/api/portraits/men/46.jpg" 
+                 class="w-10 h-10 rounded-full border-2 border-white">
+            <img src="https://randomuser.me/api/portraits/women/63.jpg" 
+                 class="w-10 h-10 rounded-full border-2 border-white">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" 
+                 class="w-10 h-10 rounded-full border-2 border-white">
+          </div>
+          <div>
+            <p class="font-semibold text-gray-900">+15,000 étudiants</p>
+            <p class="text-sm text-gray-500">nous font confiance</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-image relative">
+        <div class="relative rounded-2xl overflow-hidden shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3" 
+               alt="Students learning"
+               class="w-full h-auto object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+          
+          <!-- Floating card -->
+          <div class="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm rounded-xl p-4
+                      transform transition-transform hover:scale-105 cursor-pointer">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">🎓</span>
+              </div>
+              <div>
+                <p class="font-semibold text-gray-900">Certification garantie</p>
+                <p class="text-sm text-gray-600">Obtenez votre diplôme reconnu</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decorative elements -->
+        <div class="absolute -top-4 -right-4 w-24 h-24 bg-yellow-400 rounded-full opacity-20 animate-pulse-slow"></div>
+        <div class="absolute -bottom-4 -left-4 w-32 h-32 bg-primary-400 rounded-full opacity-20 animate-pulse-slow"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+    <div class="w-6 h-10 border-2 border-primary-600 rounded-full flex justify-center">
+      <div class="w-1 h-3 bg-primary-600 rounded-full mt-2 animate-pulse"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-20 bg-white">
+  <div class="container-custom">
+    <div class="text-center mb-12">
+      <span class="text-primary-600 font-semibold uppercase tracking-wider">Pourquoi nous choisir</span>
+      <h2 class="section-title">Une plateforme complète pour votre carrière</h2>
+      <p class="section-subtitle">Découvrez tous les avantages d'EZ-Learning</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div *ngFor="let feature of features; let i = index" 
+           class="feature-card group">
+        <div class="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl 
+                    transition-all duration-300 transform hover:scale-105">
+          <div class="w-16 h-16 bg-primary-100 rounded-lg flex items-center justify-center mb-4
+                      group-hover:bg-primary-600 transition-all duration-300">
+            <span class="text-3xl group-hover:text-white transition-all duration-300">
+              {{ feature.icon === 'certificate' ? '🎓' : 
+                 feature.icon === 'robot' ? '🤖' :
+                 feature.icon === 'code' ? '💻' : '💼' }}
+            </span>
+          </div>
+          <h3 class="text-xl font-semibold mb-2">{{ feature.title }}</h3>
+          <p class="text-gray-600">{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section py-20 bg-primary-600">
+  <div class="container-custom">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <div *ngFor="let stat of stats" 
+           class="stat-item text-center text-white">
+        <div class="text-5xl font-bold mb-2">
+          <app-animated-counter [end]="stat.value" [duration]="2000"></app-animated-counter>
+          <span>{{ stat.suffix }}</span>
+        </div>
+        <p class="text-primary-100">{{ stat.label }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Courses -->
+<section class="py-20">
+  <div class="container-custom">
+    <div class="text-center mb-12">
+      <span class="text-primary-600 font-semibold uppercase tracking-wider">Formations populaires</span>
+      <h2 class="section-title">Nos formations les plus demandées</h2>
+      <p class="section-subtitle">Des programmes conçus pour répondre aux besoins du marché</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <app-course-card *ngFor="let course of featuredCourses" 
+                       [course]="course">
+      </app-course-card>
+    </div>
+
+    <div class="text-center mt-12">
+      <a routerLink="/courses" 
+         class="inline-flex items-center text-primary-600 font-semibold 
+                hover:text-primary-700 group">
+        Voir toutes les formations
+        <span class="ml-2 group-hover:translate-x-2 transition-transform">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+<!-- Testimonials -->
+<app-testimonials></app-testimonials>
+
+<!-- Newsletter -->
+<app-newsletter></app-newsletter>

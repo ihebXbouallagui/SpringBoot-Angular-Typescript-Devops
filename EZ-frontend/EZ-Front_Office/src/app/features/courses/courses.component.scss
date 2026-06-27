@@ -1,0 +1,1518 @@
+// src/app/features/courses/courses.component.scss
+
+// Variables de couleurs (bleu comme la barre EZ)
+$ez-blue: #2563eb;
+$ez-blue-light: #3b82f6;
+$ez-blue-dark: #1d4ed8;
+$ez-blue-soft: #dbeafe;
+$ez-purple: #8b5cf6;
+$ez-purple-light: #a78bfa;
+$ez-purple-soft: #ede9fe;
+$ez-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+$ez-gradient-hover: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+$ez-gradient-purple: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+
+$bg-light: #f8fafc;
+$text-dark: #0f172a;
+$text-muted: #64748b;
+$border-color: #e2e8f0;
+$success-green: #10b981;
+$warning-orange: #f59e0b;
+$danger-red: #ef4444;
+$shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+$shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+$shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+$shadow-primary: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+$shadow-primary-hover: 0 6px 10px -1px rgba(37, 99, 235, 0.3);
+$shadow-purple: 0 4px 12px rgba(139, 92, 246, 0.3);
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin card-hover {
+  transition: all 0.3s ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+  }
+}
+
+.courses-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+  min-height: 100vh;
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #ffffff 0%, $bg-light 100%);
+    border-radius: 24px;
+    box-shadow: $shadow-sm;
+    border: 1px solid rgba($ez-blue, 0.1);
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      color: $text-dark;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.025em;
+      background: $ez-gradient;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    p {
+      font-size: 1.2rem;
+      color: $text-muted;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 1rem;
+
+      .sort-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: white;
+        padding: 0 1rem;
+        border-radius: 12px;
+        border: 1px solid $border-color;
+        transition: all 0.3s ease;
+        box-shadow: $shadow-sm;
+        
+        &:hover {
+          border-color: $ez-blue;
+          box-shadow: $shadow-md;
+        }
+
+        .icon-filter {
+          color: $ez-blue;
+          font-size: 0.9rem;
+          margin-right: 0.5rem;
+        }
+
+        .sort-select {
+          appearance: none;
+          background: transparent;
+          border: none;
+          padding: 0.75rem 2rem 0.75rem 0.5rem;
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: $text-dark;
+          cursor: pointer;
+          outline: none;
+          
+          &:focus {
+            color: $ez-blue;
+          }
+        }
+
+        &::after {
+          content: '▼';
+          font-size: 0.7rem;
+          color: $text-muted;
+          position: absolute;
+          right: 1rem;
+          pointer-events: none;
+        }
+      }
+    }
+  }
+
+  /* ===== GRILLE DE FORMATIONS ===== */
+  .formations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 2rem;
+  }
+
+  /* ===== CARTE DE FORMATION ===== */
+  .formation-card {
+    background: white;
+    border: 1px solid $border-color;
+    border-radius: 20px;
+    overflow: hidden;
+    @include card-hover;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: $ez-gradient;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    &:hover::before {
+      opacity: 1;
+    }
+
+    /* En-tête de carte */
+    .card-header {
+      padding: 1.5rem;
+      background: white;
+      border-bottom: 1px solid $border-color;
+      @include flex-between;
+
+      .price-tag {
+        display: flex;
+        align-items: baseline;
+        background: $ez-gradient;
+        padding: 0.5rem 1.2rem;
+        border-radius: 30px;
+        color: white;
+        box-shadow: $shadow-primary;
+        
+        .currency {
+          font-size: 0.9rem;
+          margin-right: 0.25rem;
+          opacity: 0.9;
+        }
+
+        .amount {
+          font-size: 1.8rem;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+        }
+      }
+
+      .level-badge {
+        padding: 0.4rem 1.2rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: $ez-blue-soft;
+        color: $ez-blue-dark;
+        border: 1px solid rgba($ez-blue, 0.2);
+
+        &.beginner { 
+          background: rgba($success-green, 0.1); 
+          color: darken($success-green, 10%);
+        }
+        &.intermediate { 
+          background: rgba($warning-orange, 0.1); 
+          color: darken($warning-orange, 10%);
+        }
+        &.advanced { 
+          background: rgba($danger-red, 0.1); 
+          color: darken($danger-red, 10%);
+        }
+      }
+    }
+
+      .card-body {
+        padding: 1.5rem;
+        flex: 1;
+
+        .rating-highlight {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 1.25rem;
+          padding: 0.75rem 1rem;
+          background: #fffbeb; // Tailwind amber-50
+          border-radius: 12px;
+          border-left: 4px solid #fbbf24; // Tailwind amber-400
+
+          .rating-score {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1;
+          }
+
+          .rating-details {
+            .rating-stars {
+              color: #fbbf24;
+              font-size: 0.85rem;
+              display: flex;
+              gap: 2px;
+              margin-bottom: 0.15rem;
+            }
+            .rating-label {
+              font-size: 0.75rem;
+              font-weight: 600;
+              color: #64748b;
+              text-transform: uppercase;
+              letter-spacing: 0.025em;
+            }
+          }
+        }
+
+        h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: $text-dark;
+        margin-bottom: 0.75rem;
+        line-height: 1.3;
+      }
+
+      .description {
+        color: $text-muted;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      /* Informations clés */
+      .key-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        
+        .info-item {
+          background: $bg-light;
+          padding: 0.75rem;
+          border-radius: 12px;
+          text-align: center;
+          border: 1px solid $border-color;
+
+          .icon {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+            color: $ez-blue;
+          }
+
+          span:not(.icon) {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: $text-dark;
+            display: block;
+            white-space: nowrap;
+          }
+        }
+      }
+
+      /* Prérequis & Objectifs */
+      .prerequisites, .objectives {
+        margin-bottom: 1.25rem;
+        
+        strong {
+          display: block;
+          font-size: 0.75rem;
+          color: $ez-blue;
+          margin-bottom: 0.5rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: 700;
+        }
+
+        p {
+          font-size: 0.9rem;
+          color: $text-dark;
+          line-height: 1.5;
+          background: $bg-light;
+          padding: 0.75rem;
+          border-radius: 8px;
+          border: 1px solid $border-color;
+        }
+        
+        ul {
+          margin: 0;
+          padding-left: 1.5rem;
+          
+          li {
+            font-size: 0.9rem;
+            color: $text-dark;
+            margin-bottom: 0.4rem;
+            
+            &::marker {
+              color: $ez-blue;
+            }
+          }
+        }
+      }
+
+      /* Tags */
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px dashed $border-color;
+
+        .tag {
+          padding: 0.3rem 1rem;
+          background: $bg-light;
+          border: 1px solid $border-color;
+          border-radius: 20px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: $text-muted;
+
+          &.beginner { 
+            background: rgba($success-green, 0.1); 
+            color: darken($success-green, 10%);
+            border-color: rgba($success-green, 0.3); 
+          }
+          &.intermediate { 
+            background: rgba($warning-orange, 0.1); 
+            color: darken($warning-orange, 10%);
+            border-color: rgba($warning-orange, 0.3); 
+          }
+          &.advanced { 
+            background: rgba($danger-red, 0.1); 
+            color: darken($danger-red, 10%);
+            border-color: rgba($danger-red, 0.3); 
+          }
+        }
+      }
+    }
+
+    /* Pied de carte */
+    .card-footer {
+      padding: 1.5rem;
+      border-top: 1px solid $border-color;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      background: $bg-light;
+
+      button {
+        padding: 0.8rem;
+        border: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border-radius: 12px;
+        @include flex-center;
+        gap: 0.5rem;
+
+        i {
+          font-size: 1rem;
+        }
+      }
+
+      .btn-outline {
+        background: white;
+        color: $text-dark;
+        border: 1px solid $border-color;
+
+        &:hover {
+          background: $ez-blue-soft;
+          border-color: $ez-blue;
+          color: $ez-blue-dark;
+        }
+      }
+
+      .btn-primary {
+        background: $ez-gradient;
+        color: white;
+        box-shadow: $shadow-primary;
+
+        &:hover {
+          background: $ez-gradient-hover;
+          transform: translateY(-2px);
+          box-shadow: $shadow-primary-hover;
+        }
+      }
+    }
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s;
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: 24px;
+    width: 95%;
+    max-width: 1000px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+    .modal-header {
+      padding: 2rem;
+      background: linear-gradient(135deg, #ffffff 0%, $bg-light 100%);
+      border-bottom: 1px solid $border-color;
+      @include flex-between;
+
+      h2 {
+        margin: 0 0 0.5rem;
+        color: $text-dark;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+
+      .modal-meta {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.95rem;
+        color: $text-muted;
+        font-weight: 500;
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          
+          &:first-child {
+            color: $ez-blue;
+          }
+        }
+      }
+
+      .close-btn {
+        background: white;
+        border: 1px solid $border-color;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: $text-muted;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        @include flex-center;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: $danger-red;
+          color: white;
+          border-color: $danger-red;
+          transform: rotate(90deg);
+        }
+      }
+    }
+
+    .modal-body {
+      padding: 2rem;
+      overflow-y: auto;
+      max-height: calc(90vh - 180px);
+
+      &::-webkit-scrollbar {
+        width: 8px;
+      }
+      &::-webkit-scrollbar-track {
+        background: $bg-light;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: $border-color;
+        border-radius: 20px;
+        
+        &:hover {
+          background: $ez-blue;
+        }
+      }
+    }
+  }
+
+  /* Détails formation dans modal */
+  .formation-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, $bg-light 0%, #ffffff 100%);
+    border-radius: 16px;
+    border: 1px solid $border-color;
+
+    .detail-section {
+      h3 {
+        font-size: 0.85rem;
+        color: $ez-blue;
+        margin: 0 0 0.5rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      p {
+        font-size: 1rem;
+        color: $text-dark;
+        margin: 0;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        
+        li {
+          font-size: 0.95rem;
+          color: $text-dark;
+          margin-bottom: 0.25rem;
+          font-weight: 500;
+          
+          &::marker {
+            color: $ez-blue;
+          }
+        }
+      }
+    }
+  }
+
+  .program-title {
+    font-size: 1.5rem;
+    color: $text-dark;
+    margin: 0 0 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '📖';
+      font-size: 1.5rem;
+    }
+  }
+
+  /* Accordéon modules */
+  .module-accordion {
+    border: 1px solid $border-color;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: all 0.2s ease;
+
+    .module-header {
+      padding: 1.25rem;
+      background: white;
+      @include flex-between;
+      cursor: pointer;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: $ez-blue-soft;
+      }
+
+      .module-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .module-number {
+          width: 32px;
+          height: 32px;
+          background: $ez-gradient;
+          color: white;
+          @include flex-center;
+          font-size: 0.9rem;
+          font-weight: 700;
+          border-radius: 8px;
+          box-shadow: $shadow-primary;
+        }
+
+        .module-title {
+          font-weight: 600;
+          color: $text-dark;
+          font-size: 1.1rem;
+        }
+      }
+
+      .module-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        .lesson-count {
+          font-size: 0.85rem;
+          color: $text-muted;
+          font-weight: 500;
+          background: $bg-light;
+          padding: 0.25rem 0.75rem;
+          border-radius: 20px;
+        }
+
+        .quiz-count-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          padding: 0.25rem 0.75rem;
+          background: $ez-gradient-purple;
+          color: white;
+          border-radius: 20px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          
+          i {
+            font-size: 0.7rem;
+          }
+        }
+
+        .chevron {
+          color: $ez-blue;
+          font-size: 0.9rem;
+          transition: transform 0.2s ease;
+        }
+      }
+    }
+
+    .module-content {
+      padding: 1.5rem;
+      background: $bg-light;
+      border-top: 1px solid $border-color;
+    }
+  }
+
+  /* Leçons */
+  .lesson-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: $ez-blue;
+      box-shadow: $shadow-primary;
+      transform: translateX(4px);
+    }
+
+    &:last-child { margin-bottom: 0; }
+
+    .lesson-number {
+      width: 28px;
+      height: 28px;
+      background: $ez-blue-soft;
+      color: $ez-blue-dark;
+      @include flex-center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .lesson-details {
+      flex: 1;
+
+      h4 {
+        font-size: 1rem;
+        color: $text-dark;
+        margin: 0 0 0.5rem;
+        font-weight: 600;
+      }
+
+      p {
+        font-size: 0.9rem;
+        color: $text-muted;
+        margin: 0 0 0.5rem;
+        line-height: 1.5;
+      }
+
+      .pdf-link {
+        color: $ez-blue;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        &:hover {
+          text-decoration: underline;
+          color: $ez-blue-dark;
+        }
+      }
+    }
+  }
+
+  /* ============ STYLES POUR LES QUIZ DANS LE MODULE ============ */
+  .quiz-section {
+    margin-top: 1.5rem;
+    padding-top: 0.5rem;
+    border-top: 2px dashed $ez-purple-light;
+    
+    .quiz-section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      color: $ez-purple;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      
+      i {
+        font-size: 1rem;
+      }
+    }
+  }
+
+  .quiz-item-lesson {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    background: white;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: $shadow-sm;
+    
+    &:hover {
+      border-color: $ez-purple;
+      background: $ez-purple-soft;
+      transform: translateX(4px);
+      box-shadow: $shadow-purple;
+      
+      .quiz-action .start-quiz {
+        color: $ez-purple;
+        
+        i {
+          transform: translateX(4px);
+        }
+      }
+    }
+    
+    .quiz-icon {
+      width: 42px;
+      height: 42px;
+      background: $ez-purple-soft;
+      border-radius: 12px;
+      @include flex-center;
+      color: $ez-purple;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    
+    .quiz-info {
+      flex: 1;
+      
+      .quiz-title {
+        font-weight: 600;
+        color: $text-dark;
+        font-size: 1rem;
+        margin-bottom: 0.3rem;
+      }
+      
+      .quiz-meta {
+        display: flex;
+        gap: 1.2rem;
+        font-size: 0.8rem;
+        
+        .quiz-questions {
+          color: $text-muted;
+          display: flex;
+          align-items: center;
+          gap: 0.3rem;
+          
+          i {
+            color: $ez-purple;
+            font-size: 0.7rem;
+          }
+        }
+        
+        .quiz-score {
+          color: $warning-orange;
+          display: flex;
+          align-items: center;
+          gap: 0.3rem;
+          
+          i {
+            font-size: 0.7rem;
+          }
+        }
+      }
+    }
+    
+    .quiz-action {
+      .start-quiz {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $text-muted;
+        transition: all 0.2s;
+        white-space: nowrap;
+        
+        i {
+          margin-left: 0.3rem;
+          transition: transform 0.2s;
+        }
+      }
+    }
+  }
+
+  .modal-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border-color;
+    text-align: right;
+
+    .btn-primary.large {
+      padding: 1rem 3rem;
+      font-size: 1.1rem;
+      background: $ez-gradient;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: $shadow-primary;
+      transition: all 0.2s ease;
+      @include flex-center;
+      gap: 0.5rem;
+      margin-left: auto;
+
+      &:hover {
+        background: $ez-gradient-hover;
+        transform: translateY(-2px);
+        box-shadow: $shadow-primary-hover;
+      }
+    }
+  }
+
+  /* Loader */
+  .loader-container {
+    @include flex-center;
+    min-height: 300px;
+
+    .loader {
+      border: 4px solid $border-color;
+      border-top: 4px solid $ez-blue;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    &.small .loader {
+      width: 30px;
+      height: 30px;
+      border-width: 3px;
+    }
+  }
+
+  /* Messages d'erreur */
+  .error-message {
+    background: rgba($danger-red, 0.1);
+    border: 1px solid rgba($danger-red, 0.3);
+    color: $danger-red;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 500;
+    margin: 2rem 0;
+    @include flex-center;
+    gap: 0.5rem;
+
+    i {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* États vides */
+  .no-lessons {
+    text-align: center;
+    padding: 2rem;
+    color: $text-muted;
+    font-style: italic;
+    background: white;
+    border-radius: 12px;
+    border: 1px dashed $border-color;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    padding: 1rem;
+
+    .header {
+      h1 { font-size: 2rem; }
+      p { font-size: 1rem; }
+    }
+
+    .formations-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .formation-details {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .modal-content {
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      border-radius: 0;
+    }
+
+    .card-footer {
+      grid-template-columns: 1fr;
+    }
+
+    .module-meta {
+      flex-wrap: wrap;
+    }
+
+    .quiz-item-lesson {
+flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    
+    .quiz-info {
+      flex: 1;
+      
+      .quiz-title {
+        font-weight: 600;
+        color: $text-dark;
+        font-size: 1rem;
+        margin-bottom: 0.3rem;
+      }
+      
+      .quiz-meta {
+        display: flex;
+        gap: 1.2rem;
+        font-size: 0.8rem;
+        
+        .quiz-questions {
+          color: $text-muted;
+          display: flex;
+          align-items: center;
+          gap: 0.3rem;
+          
+          i {
+            color: $ez-purple;
+            font-size: 0.7rem;
+          }
+        }
+        
+        .quiz-score {
+          color: $warning-orange;
+          display: flex;
+          align-items: center;
+          gap: 0.3rem;
+          
+          i {
+            font-size: 0.7rem;
+          }
+        }
+      }
+    }
+    
+    .quiz-action {
+      .start-quiz {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $text-muted;
+        transition: all 0.2s;
+        white-space: nowrap;
+        
+        i {
+          margin-left: 0.3rem;
+          transition: transform 0.2s;
+        }
+      }
+    }
+  }
+
+  .modal-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $border-color;
+    text-align: right;
+
+    .btn-primary.large {
+      padding: 1rem 3rem;
+      font-size: 1.1rem;
+      background: $ez-gradient;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: $shadow-primary;
+      transition: all 0.2s ease;
+      @include flex-center;
+      gap: 0.5rem;
+      margin-left: auto;
+
+      &:hover {
+        background: $ez-gradient-hover;
+        transform: translateY(-2px);
+        box-shadow: $shadow-primary-hover;
+      }
+    }
+  }
+
+  /* Loader */
+  .loader-container {
+    @include flex-center;
+    min-height: 300px;
+
+    .loader {
+      border: 4px solid $border-color;
+      border-top: 4px solid $ez-blue;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    &.small .loader {
+      width: 30px;
+      height: 30px;
+      border-width: 3px;
+    }
+  }
+
+  /* Messages d'erreur */
+  .error-message {
+    background: rgba($danger-red, 0.1);
+    border: 1px solid rgba($danger-red, 0.3);
+    color: $danger-red;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 500;
+    margin: 2rem 0;
+    @include flex-center;
+    gap: 0.5rem;
+
+    i {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* États vides */
+  .no-lessons {
+    text-align: center;
+    padding: 2rem;
+    color: $text-muted;
+    font-style: italic;
+    background: white;
+    border-radius: 12px;
+    border: 1px dashed $border-color;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    padding: 1rem;
+
+    .header {
+      h1 { font-size: 2rem; }
+      p { font-size: 1rem; }
+    }
+
+    .formations-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .formation-details {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .modal-content {
+      width: 100%;
+      height: 100%;
+      max-height: 100vh;
+      border-radius: 0;
+    }
+
+    .card-footer {
+      grid-template-columns: 1fr;
+    }
+
+    .module-meta {
+      flex-wrap: wrap;
+    }
+
+    .quiz-item-lesson {
+      flex-wrap: wrap;
+      
+      .quiz-action {
+        width: 100%;
+        text-align: right;
+      }
+    }
+  }
+
+  // ============ STYLES POUR LE DÉVERROUILLAGE & PDF ============
+
+  .locked-container {
+    padding: 3rem 2rem;
+    text-align: center;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 20px;
+    border: 2px dashed #cbd5e1;
+    margin: 2rem 0;
+
+    .locked-icon {
+      font-size: 3rem;
+      color: #64748b;
+      margin-bottom: 1.5rem;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+      color: #1e293b;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: #64748b;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-stripe {
+      background: #635bff;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+
+      &:hover {
+        background: #4f46e5;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(99, 91, 255, 0.4);
+      }
+
+      &:disabled {
+        background: #94a3b8;
+        cursor: wait;
+        transform: none;
+      }
+    }
+  }
+
+  .lesson-attachments {
+    margin-top: 1.5rem;
+    width: 100%;
+
+    .pdf-download-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 1px solid #fecaca;
+      border-radius: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+      }
+
+      .pdf-icon {
+        width: 48px;
+        height: 48px;
+        background: #fee2e2;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+      }
+
+      .pdf-info {
+        flex: 1;
+        min-width: 0;
+
+        .pdf-title {
+          display: block;
+          font-size: 0.72rem;
+          color: #991b1b;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          margin-bottom: 0.25rem;
+        }
+
+        .pdf-name {
+          display: block;
+          font-size: 0.95rem;
+          color: #1e293b;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .pdf-actions {
+        display: flex;
+        gap: 0.5rem;
+
+        button {
+          padding: 0.5rem 1rem;
+          border-radius: 30px;
+          font-weight: 600;
+          font-size: 0.85rem;
+          border: none;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+
+          &:disabled { opacity: 0.6; cursor: wait; }
+        }
+
+        .btn-view-pdf {
+          background: white;
+          color: #2563eb;
+          border: 1.5px solid #bfdbfe;
+          &:hover { background: #2563eb; color: white; }
+        }
+
+        .btn-download {
+          background: #ef4444;
+          color: white;
+          &:hover:not(:disabled) { background: #dc2626; transform: translateY(-1px); }
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    .lesson-attachments .pdf-download-card {
+      flex-direction: column;
+      text-align: center;
+      .pdf-actions { width: 100%; justify-content: stretch; button { flex: 1; } }
+    }
+  }
+}
+
+// ============================================================
+// NOTIFICATION MODAL — OUTSIDE courses-container (fixed overlay)
+// ============================================================
+
+.notification-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 1.5rem;
+}
+
+.notification-card {
+  pointer-events: all;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 20px;
+  min-width: 340px;
+  max-width: 440px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: notifSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  // Success
+  &.success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 150, 105, 0.92) 100%);
+    color: white;
+    .notification-progress-bar { background: rgba(255, 255, 255, 0.5); }
+  }
+
+  // Error
+  &.error {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.92) 0%, rgba(220, 38, 38, 0.92) 100%);
+    color: white;
+    .notification-progress-bar { background: rgba(255, 255, 255, 0.5); }
+  }
+
+  // Warning
+  &.warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.95) 0%, rgba(217, 119, 6, 0.95) 100%);
+    color: white;
+    .notification-progress-bar { background: rgba(255, 255, 255, 0.5); }
+  }
+
+  .notification-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  }
+
+  .notification-body {
+    flex: 1;
+
+    .notification-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 0.35rem 0;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .notification-message {
+      font-size: 0.88rem;
+      margin: 0;
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+  }
+
+  .notification-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: background 0.2s;
+    margin-top: -0.1rem;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+  }
+
+  .notification-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    border-radius: 0 0 20px 20px;
+    animation: notifProgress 5s linear forwards;
+    width: 100%;
+    transform-origin: left;
+  }
+}
+
+@keyframes notifSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(120%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes notifProgress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+@media (max-width: 480px) {
+  .notification-card {
+    min-width: unset;
+    width: calc(100vw - 2rem);
+    padding: 1rem 1.25rem;
+  }
+  .notification-overlay {
+    padding: 1rem;
+    justify-content: center;
+  }
+}

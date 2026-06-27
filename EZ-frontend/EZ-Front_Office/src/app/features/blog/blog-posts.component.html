@@ -1,0 +1,314 @@
+<div class="feed-page">
+  <header class="feed-header">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-newspaper"></i></div>
+      <div>
+        <h1>Community Feed</h1>
+        <p>Stories from learners, mentors, and creators</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'all'" (click)="activeTab = 'all'">
+      <i class="fas fa-rss"></i> Feed
+    </button>
+    <button class="tab" [class.active]="activeTab === 'trending'" (click)="activeTab = 'trending'">
+      <i class="fas fa-fire"></i> Trending
+    </button>
+  </div>
+
+  <div class="error-banner" *ngIf="errorMsg">
+    <i class="fas fa-triangle-exclamation"></i> {{ errorMsg }}
+    <button (click)="errorMsg = ''"><i class="fas fa-xmark"></i></button>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <i class="fas fa-spinner fa-spin"></i> Loading feed...
+  </div>
+
+  <div class="feed-layout" *ngIf="!loading && activeTab === 'all'">
+    <aside class="feed-left">
+      <div class="panel profile-panel">
+        <h3><i class="fas fa-user-circle"></i> Your Space</h3>
+        <p>Share an update with the community and get reactions.</p>
+        <button class="btn btn-primary full" (click)="openCreateModal()">
+          <i class="fas fa-plus"></i> Write something
+        </button>
+      </div>
+
+      <div class="panel quick-stats">
+        <h4>Feed Snapshot</h4>
+        <div class="stat-row">
+          <span>Total posts</span>
+          <strong>{{ posts.length }}</strong>
+        </div>
+        <div class="stat-row">
+          <span>Trending now</span>
+          <strong>{{ trendingPosts.length }}</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="feed-main">
+      <article class="feed-card" *ngFor="let post of posts">
+        <div class="post-head">
+          <div class="avatar">U{{ post.authorId }}</div>
+          <div class="meta">
+            <strong>User #{{ post.authorId }}</strong>
+            <span>{{ post.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          </div>
+        </div>
+
+        <h3 class="post-title" *ngIf="post.title">{{ post.title }}</h3>
+        <div class="post-image-wrap" *ngIf="post.imageUrl">
+          <img [src]="post.imageUrl" alt="Post image" class="post-image" />
+        </div>
+        <p class="post-content">{{ post.content }}</p>
+
+        <div class="engagement-line">
+          <span>{{ post.reactionsCount }} reactions</span>
+          <span>{{ post.commentsCount }} comments</span>
+        </div>
+
+        <div class="actions-row">
+          <div class="reaction-trigger" (mouseenter)="onPostMouseEnter(post.id)" (mouseleave)="onPostMouseLeave()">
+            <button class="action-btn" [class.active]="userReactions[post.id]">
+              <span class="reaction-glyph">{{ getReactionIcon(userReactions[post.id]) }}</span>
+              React
+            </button>
+
+            <div class="reaction-dropdown" [class.visible]="hoveredPost === post.id">
+              <button
+                class="reaction-option"
+                *ngFor="let type of reactionTypes"
+                (click)="addReaction(post.id, type)"
+                [class.selected]="userReactions[post.id] === type"
+              >
+                {{ reactionEmojis[type] }}
+              </button>
+            </div>
+          </div>
+
+          <button class="action-btn" (click)="openPost(post.id)">
+            <i class="fas fa-comment"></i> Comment
+          </button>
+
+          <button class="action-btn danger" *ngIf="post.authorId === currentUserId" (click)="deletePost(post.id)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </div>
+      </article>
+
+      <div class="empty-state" *ngIf="posts.length === 0">
+        <i class="fas fa-newspaper"></i>
+        <p>No posts yet. Publish the first one.</p>
+        <button class="btn btn-primary" (click)="openCreateModal()">Create Post</button>
+      </div>
+    </main>
+
+    <aside class="feed-right">
+      <div class="panel trending-panel">
+        <h3><i class="fas fa-fire"></i> Trending</h3>
+        <div class="trending-item" *ngFor="let post of trendingPosts; let i = index" (click)="openPost(post.id)">
+          <span class="rank">#{{ i + 1 }}</span>
+          <div>
+            <p>{{ post.content }}</p>
+            <small>{{ post.trendingScore }} score</small>
+          </div>
+        </div>
+        <div class="mini-empty" *ngIf="trendingPosts.length === 0">No trending posts yet</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="trending-feed" *ngIf="!loading && activeTab === 'trending'">
+    <article class="feed-card trending-card" *ngFor="let post of trendingPosts; let i = index">
+      <div class="trend-head">
+        <span class="rank">#{{ i + 1 }}</span>
+        <span class="score"><i class="fas fa-bolt"></i> {{ post.trendingScore }}</span>
+      </div>
+
+      <div class="post-head">
+        <div class="avatar">U{{ post.authorId }}</div>
+        <div class="meta">
+          <strong>User #{{ post.authorId }}</strong>
+          <span>{{ post.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+      </div>
+
+      <p class="post-content">{{ post.content }}</p>
+      <div class="post-image-wrap" *ngIf="post.imageUrl">
+        <img [src]="post.imageUrl" alt="Post image" class="post-image" />
+      </div>
+
+      <div class="engagement-line">
+        <span>{{ post.reactionsCount }} reactions</span>
+        <span>{{ post.commentsCount }} comments</span>
+      </div>
+
+      <div class="actions-row">
+        <button class="action-btn" (click)="openPost(post.id)">
+          <i class="fas fa-eye"></i> Open post
+        </button>
+      </div>
+    </article>
+
+    <div class="empty-state" *ngIf="trendingPosts.length === 0">
+      <i class="fas fa-fire"></i>
+      <p>No trending posts yet.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Create Post Modal -->
+<div class="modal-backdrop" *ngIf="modalCreate" (click)="closeCreateModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-pen"></i> New Post</h3>
+      <button class="icon-x" (click)="closeCreateModal()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field" [class.has-error]="submitted && !createModel.content.trim()">
+        <label>Title <span class="optional">(optional)</span></label>
+        <input [(ngModel)]="createModel.title" placeholder="Give your post a title..." maxlength="100" />
+        <span class="char-count">{{ createModel.title.length }}/100</span>
+      </div>
+
+      <div class="field" [class.has-error]="submitted && !createModel.content.trim()">
+        <label>Content <span class="required">*</span></label>
+        <textarea [(ngModel)]="createModel.content" rows="5" placeholder="Share your thoughts..." maxlength="2000"></textarea>
+        <div class="field-footer">
+          <span class="error-msg" *ngIf="submitted && !createModel.content.trim()">
+            <i class="fas fa-circle-exclamation"></i> Content is required
+          </span>
+          <span class="char-count">{{ createModel.content.length }}/2000</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Image <span class="optional">(optional)</span></label>
+        <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" (change)="onCreateImageSelected($event)" />
+        <div class="create-image-preview" *ngIf="createModel.imageUrl">
+          <img [src]="createModel.imageUrl" alt="Preview" class="preview-image" />
+          <button class="btn btn-ghost" type="button" (click)="clearCreateImage()">
+            <i class="fas fa-trash"></i> Remove image
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="saving" (click)="submitCreate()">
+        <i class="fas fa-paper-plane"></i> Publish
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Post Details Modal -->
+<div class="modal-backdrop" *ngIf="modalDetails && selectedPost" (click)="closeDetails()">
+  <div class="modal-card modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="fas fa-newspaper"></i> Post Details</h3>
+      <button class="icon-x" (click)="closeDetails()"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="post-head">
+        <div class="avatar">U{{ selectedPost.authorId }}</div>
+        <div class="meta">
+          <strong>User #{{ selectedPost.authorId }}</strong>
+          <span>{{ selectedPost.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+        </div>
+      </div>
+
+      <h3 class="post-title" *ngIf="selectedPost.title">{{ selectedPost.title }}</h3>
+      <div class="post-image-wrap" *ngIf="selectedPost.imageUrl">
+        <img [src]="selectedPost.imageUrl" alt="Post image" class="post-image" />
+      </div>
+      <p class="details-content">{{ selectedPost.content }}</p>
+
+      <div class="reactions-section">
+        <h4><i class="fas fa-heart"></i> Reactions ({{ selectedPost.reactions.length }})</h4>
+        <div class="reactions-list">
+          <span class="reaction-chip" *ngFor="let reaction of selectedPost.reactions">
+            {{ getReactionIcon(reaction.type) }}
+          </span>
+          <span class="muted" *ngIf="selectedPost.reactions.length === 0">No reactions yet</span>
+        </div>
+
+        <div class="reaction-add">
+          <button class="reaction-btn" *ngFor="let type of reactionTypes" (click)="addReaction(selectedPost.id, type)">
+            {{ reactionEmojis[type] }}
+          </button>
+        </div>
+      </div>
+
+      <div class="comments-section">
+        <h4><i class="fas fa-comment"></i> Comments ({{ selectedPost.comments.length }})</h4>
+
+        <div class="comment" *ngFor="let comment of selectedPost.comments">
+          <div class="comment-head">
+            <span><i class="fas fa-user"></i> User #{{ comment.authorId }}</span>
+            <span>{{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <p class="comment-body">{{ comment.content }}</p>
+
+          <div class="comment-footer">
+            <div class="comment-reactions">
+              <span class="c-reaction" *ngFor="let reaction of commentReactions[comment.id] | keyvalue">
+                {{ getReactionIcon(reaction.key) }}
+                <span class="c-count">{{ reaction.value }}</span>
+              </span>
+            </div>
+
+            <div class="c-reaction-trigger" (mouseenter)="onCommentMouseEnter(comment.id)" (mouseleave)="onCommentMouseLeave()">
+              <button class="c-react-btn">
+                <span *ngIf="commentUserReactions[comment.id]; else cDefault">
+                  {{ getReactionIcon(commentUserReactions[comment.id]) }}
+                </span>
+                <ng-template #cDefault><i class="fas fa-thumbs-up"></i></ng-template>
+              </button>
+
+              <div class="c-reaction-dropdown" [class.visible]="hoveredComment === comment.id">
+                <button
+                  class="reaction-option"
+                  *ngFor="let type of reactionTypes"
+                  (click)="addCommentReaction(comment.id, type)"
+                  [class.selected]="commentUserReactions[comment.id] === type"
+                >
+                  {{ reactionEmojis[type] }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-col" *ngIf="selectedPost.comments.length === 0">
+          <i class="fas fa-inbox"></i>
+          <p>No comments yet</p>
+        </div>
+
+        <div class="field" [class.has-error]="commentSubmitted && !commentModel.content.trim()">
+          <label>Add a comment <span class="required">*</span></label>
+          <textarea [(ngModel)]="commentModel.content" rows="3" placeholder="Write your comment..." maxlength="500"></textarea>
+          <div class="field-footer">
+            <span class="error-msg" *ngIf="commentSubmitted && !commentModel.content.trim()">
+              <i class="fas fa-circle-exclamation"></i> Comment cannot be empty
+            </span>
+            <span class="char-count">{{ commentModel.content.length }}/500</span>
+          </div>
+        </div>
+
+        <div class="comment-actions">
+          <button class="btn btn-primary" [disabled]="loading" (click)="submitComment()">
+            <i class="fas fa-paper-plane"></i> Send
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="closeDetails()">Close</button>
+    </div>
+  </div>
+</div>

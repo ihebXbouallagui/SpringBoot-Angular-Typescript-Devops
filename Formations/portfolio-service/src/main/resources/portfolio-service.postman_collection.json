@@ -1,0 +1,259 @@
+{
+  "info": {
+    "_postman_id": "8f29d96d-5c72-4dbf-8f02-b8846f204c67",
+    "name": "portfolio-service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Sync Certificate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"learnerId\": 1001,\n  \"certificateId\": 501,\n  \"certificateTitle\": \"Java Spring Certification\",\n  \"courseTitle\": \"Spring Boot Fundamentals\",\n  \"issueDate\": \"2026-04-07\",\n  \"certificateStatus\": \"VALID\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/internal/portfolio/sync-certificate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "internal",
+            "portfolio",
+            "sync-certificate"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 Get Learner Certificates",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/{{learnerId}}/certificates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "{{learnerId}}",
+            "certificates"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 Get Certificate Details",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates/{{portfolioCertificateId}}?learnerId={{learnerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates",
+            "{{portfolioCertificateId}}"
+          ],
+          "query": [
+            {
+              "key": "learnerId",
+              "value": "{{learnerId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 Update Visibility",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"visibility\": \"PUBLIC\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates/{{portfolioCertificateId}}/visibility?learnerId={{learnerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates",
+            "{{portfolioCertificateId}}",
+            "visibility"
+          ],
+          "query": [
+            {
+              "key": "learnerId",
+              "value": "{{learnerId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 Generate Share Link",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates/{{portfolioCertificateId}}/share?learnerId={{learnerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates",
+            "{{portfolioCertificateId}}",
+            "share"
+          ],
+          "query": [
+            {
+              "key": "learnerId",
+              "value": "{{learnerId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 Public Access by Token",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/public/certificates/share/{{shareToken}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "certificates",
+            "share",
+            "{{shareToken}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 Revoke Share Link",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates/{{portfolioCertificateId}}/share?learnerId={{learnerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates",
+            "{{portfolioCertificateId}}",
+            "share"
+          ],
+          "query": [
+            {
+              "key": "learnerId",
+              "value": "{{learnerId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 Sync Certificate Status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"certificateStatus\": \"REVOKED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/internal/portfolio/certificates/{{certificateId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "internal",
+            "portfolio",
+            "certificates",
+            "{{certificateId}}",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 Hide Portfolio Entry",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/portfolio/certificates/{{portfolioCertificateId}}?learnerId={{learnerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portfolio",
+            "certificates",
+            "{{portfolioCertificateId}}"
+          ],
+          "query": [
+            {
+              "key": "learnerId",
+              "value": "{{learnerId}}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8086"
+    },
+    {
+      "key": "learnerId",
+      "value": "1001"
+    },
+    {
+      "key": "certificateId",
+      "value": "501"
+    },
+    {
+      "key": "portfolioCertificateId",
+      "value": "1"
+    },
+    {
+      "key": "shareToken",
+      "value": "replace_with_generated_token"
+    }
+  ]
+}

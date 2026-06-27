@@ -1,0 +1,665 @@
+<div class="certifications-container">
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="page-hero__content">
+      <div class="page-hero__icon">
+        <i class="fas fa-certificate"></i>
+      </div>
+      <div>
+        <h1 class="page-hero__title">Mes Certifications</h1>
+        <p class="page-hero__subtitle">Gérez, passez et partagez vos certifications professionnelles</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div *ngIf="notificationMessage" class="notification">
+    <i class="fas fa-info-circle"></i> {{ notificationMessage }}
+  </div>
+
+  <!-- Search + Add -->
+  <div class="top-bar">
+    <div class="search-wrapper">
+      <i class="fas fa-search search-icon"></i>
+      <input
+        type="text"
+        placeholder="Rechercher une certification..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+    </div>
+    <button class="add-btn" (click)="openAddForm()">
+      <i class="fas fa-plus"></i> Nouvelle certification
+    </button>
+  </div>
+
+  <!-- View mode + email toolbar -->
+  <div class="view-toolbar">
+    <div class="view-toggle-group">
+      <button class="view-toggle-btn" [class.active]="viewMode === 'all'" (click)="setViewMode('all')">
+        <i class="fas fa-globe"></i> Toutes
+      </button>
+      <button class="view-toggle-btn" [class.active]="viewMode === 'mine'" (click)="setViewMode('mine')">
+        <i class="fas fa-user"></i> Mes Certifications
+      </button>
+    </div>
+
+    <div class="view-email-group" *ngIf="viewMode === 'mine' || true">
+      <div class="email-input-wrap">
+        <i class="fas fa-envelope email-icon"></i>
+        <input
+          type="email"
+          placeholder="Votre email (pour charger vos certifications)"
+          [(ngModel)]="myEmail"
+          (ngModelChange)="saveMyEmail()"
+          class="email-input"
+        />
+      </div>
+      <button class="btn-pill" (click)="openNotifications()" *ngIf="myEmail">
+        <i class="fas fa-bell"></i> Notifications
+      </button>
+      <button class="btn-pill" (click)="openHistory()" *ngIf="myEmail">
+        <i class="fas fa-history"></i> Historique
+      </button>
+    </div>
+  </div>
+
+  <!-- My Certifications stats + filters -->
+  <div *ngIf="viewMode === 'mine'" class="cert-grid" style="margin-top: 12px;">
+    <div class="cert-card">
+      <h3>My Summary</h3>
+      <p><strong>Total:</strong> {{ myStats.total }}</p>
+      <p><strong>Active:</strong> {{ myStats.active }}</p>
+      <p><strong>Expired:</strong> {{ myStats.expired }}</p>
+      <p><strong>Expiring soon (30d):</strong> {{ myStats.expiringSoon }}</p>
+    </div>
+
+    <div class="cert-card" *ngIf="myExpiringSoon.length">
+      <h3>Expiring Soon</h3>
+      <div *ngFor="let c of myExpiringSoon">
+        <p>
+          <strong>{{ c.name }}</strong> — {{ formatDate(c.expiryDate) }}
+        </p>
+      </div>
+    </div>
+
+    <div class="cert-card filters-card">
+      <h3>Filtres & tri</h3>
+      <div class="filters-toolbar">
+        <div class="filters-row">
+          <div class="chip-group">
+            <span class="chip-label">Statut</span>
+            <button class="chip" [class.chip--active]="statusFilter === 'all'" (click)="statusFilter = 'all'">
+              Tous
+            </button>
+            <button class="chip" [class.chip--active]="statusFilter === 'active'" (click)="statusFilter = 'active'">
+              Valides
+            </button>
+            <button class="chip" [class.chip--active]="statusFilter === 'expiringSoon'" (click)="statusFilter = 'expiringSoon'">
+              Bientôt expirées
+            </button>
+            <button class="chip" [class.chip--active]="statusFilter === 'expired'" (click)="statusFilter = 'expired'">
+              Expirées
+            </button>
+          </div>
+
+          <div class="chip-group">
+            <span class="chip-label">Technologie</span>
+            <button class="chip" [class.chip--active]="techFilter === 'all'" (click)="techFilter = 'all'">Toutes</button>
+            <button class="chip" [class.chip--active]="techFilter === 'angular'" (click)="techFilter = 'angular'">Angular</button>
+            <button class="chip" [class.chip--active]="techFilter === 'spring'" (click)="techFilter = 'spring'">Spring</button>
+            <button class="chip" [class.chip--active]="techFilter === 'cpp'" (click)="techFilter = 'cpp'">C++</button>
+            <button class="chip" [class.chip--active]="techFilter === 'c'" (click)="techFilter = 'c'">C</button>
+            <button class="chip" [class.chip--active]="techFilter === 'english'" (click)="techFilter = 'english'">English</button>
+            <button class="chip" [class.chip--active]="techFilter === 'french'" (click)="techFilter = 'french'">Français</button>
+          </div>
+
+          <div class="chip-group">
+            <span class="chip-label">Tri</span>
+            <select [(ngModel)]="sortOption">
+              <option value="expiryDate">Date d'expiration</option>
+              <option value="lastAttempt">Dernière tentative</option>
+              <option value="name">Nom</option>
+              <option value="difficulty">Difficulté</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="resetForm()">
+    <div class="form-card" (click)="$event.stopPropagation()">
+      <div class="form-header-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h2 style="margin:0;">{{ isEditing ? 'Modifier la certification' : 'Nouvelle certification' }}</h2>
+        <button type="button" class="close-btn" (click)="resetForm()" style="background:transparent; border:none; font-size:20px; cursor:pointer;">✕</button>
+      </div>
+
+      <form [formGroup]="certForm" (ngSubmit)="isEditing ? updateCertification() : createCertification()" (input)="onFormChange()">
+
+      <div class="form-field">
+        <input type="text" formControlName="name" placeholder="Titre (obligatoire)" />
+        <span class="error-msg">{{ getFieldError('name') || apiValidationErrors['name'] }}</span>
+      </div>
+
+      <div class="form-field">
+        <input type="text" formControlName="description" placeholder="Description" />
+        <span class="error-msg">{{ getFieldError('description') }}</span>
+      </div>
+
+      <div class="form-field">
+        <input type="text" formControlName="version" placeholder="Version (ex: 1.0 ou 1.0.0)" />
+        <span class="error-msg">{{ getFieldError('version') || apiValidationErrors['version'] }}</span>
+      </div>
+
+      <div class="form-field">
+        <input type="number" formControlName="validityDays" placeholder="Validité (jours)" min="1" />
+        <span class="error-msg">{{ getFieldError('validityDays') }}</span>
+      </div>
+
+      <div class="form-field">
+        <label>Date d'émission</label>
+        <input type="date" formControlName="issueDate" />
+      </div>
+
+      <div class="form-field">
+        <label>Date d'expiration (doit être &gt; date d'émission)</label>
+        <input type="date" formControlName="expiryDate" />
+        <span class="error-msg">{{ getFieldError('expiryDate') || getFormError() }}</span>
+      </div>
+
+      <div class="form-field">
+        <input type="email" formControlName="ownerEmail" placeholder="Email du propriétaire" />
+        <span class="error-msg">{{ getFieldError('ownerEmail') || apiValidationErrors['ownerEmail'] }}</span>
+      </div>
+
+      <div class="form-buttons">
+        <button type="submit" class="save-btn" [disabled]="certForm.invalid">
+          {{ isEditing ? 'Mettre à jour' : 'Créer' }}
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+</div>
+
+  <!-- Certifications List -->
+  <div class="cert-grid">
+    <div class="cert-card" *ngFor="let cert of filteredCertifications">
+
+      <div class="card-header">
+        <h3>{{ cert.name }}</h3>
+        <span
+          class="status-chip"
+          [ngClass]="{
+            'status-chip--active': getStatus(cert) === 'active',
+            'status-chip--soon': getStatus(cert) === 'expiringSoon',
+            'status-chip--expired': getStatus(cert) === 'expired'
+          }">
+          {{
+            getStatus(cert) === 'active' ? 'Valide' :
+            getStatus(cert) === 'expiringSoon' ? 'Bientôt expirée' :
+            getStatus(cert) === 'expired' ? 'Expirée' : 'Sans date'
+          }}
+        </span>
+      </div>
+
+      <p><strong>Description:</strong> {{ cert.description }}</p>
+      <p><strong>Version:</strong> {{ cert.version }}</p>
+      <p><strong>Valid Until:</strong> {{ formatDate(cert.expiryDate) }}</p>
+      <p><strong>Email:</strong> {{ cert.ownerEmail }}</p>
+
+      <div class="cert-meta-row">
+        <span class="meta-pill">
+          {{ getTechnology(cert) | titlecase }}
+        </span>
+        <span class="meta-pill meta-pill--muted">
+          {{ getDifficulty(cert) }}
+        </span>
+        <span class="meta-pill meta-pill--muted" *ngIf="getDaysUntilExpiry(cert) !== null">
+          J-{{ getDaysUntilExpiry(cert) }}
+        </span>
+      </div>
+
+      <!-- Last quiz attempt info for My Certifications view -->
+      <div *ngIf="viewMode === 'mine'">
+        <ng-container *ngIf="getLastAttempt(cert.id!) as last">
+          <p><strong>Last Score:</strong> {{ last.scorePercentage | number:'1.0-2' }}% ({{ last.passed ? 'Passed' : 'Failed' }})</p>
+          <p><small>Last attempt: {{ last.attemptedAt | date:'short' }}</small></p>
+        </ng-container>
+        <ng-container *ngIf="!getLastAttempt(cert.id!)">
+          <p><em>No quiz attempt yet for this certification.</em></p>
+        </ng-container>
+
+        <button class="cta-renew-btn"
+                *ngIf="getStatus(cert) !== 'active'"
+                (click)="startQuiz(cert)">
+          Repassez le quiz pour renouveler
+        </button>
+      </div>
+
+      <div class="card-actions">
+        <button (click)="editCertification(cert)">Modifier</button>
+        <button (click)="deleteCertification(cert.id!)" class="danger">Supprimer</button>
+        <button (click)="renewCertification(cert.id!)" [disabled]="viewMode === 'mine' && !canRenew(cert)" [title]="viewMode === 'mine' && !canRenew(cert) ? 'Réussir le quiz pour débloquer le renouvellement' : ''">
+          Renouveler
+        </button>
+        <button (click)="checkExpired(cert.id!)">Vérifier</button>
+        <button (click)="notifyExpiration(cert.id!)">Notifier</button>
+        <button (click)="downloadDocument(cert.id!, cert.name)">PDF</button>
+        <button class="quiz-btn" (click)="startQuiz(cert)">Quiz</button>
+        <button *ngIf="cert.id" (click)="openPerCertNotifications(cert)" title="Notifications de cette certification">Notif</button>
+        <button *ngIf="cert.id" (click)="openPerCertAudit(cert)" title="Historique des modifications">Historique</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Quiz Drawer / Panel -->
+  <div class="quiz-panel" *ngIf="selectedCertificationForQuiz">
+    <div class="quiz-header">
+      <div>
+        <h2>Quiz – {{ selectedCertificationForQuiz.name }}</h2>
+      </div>
+      <div class="quiz-timer" *ngIf="quizQuestions.length && !quizResult">
+        <span class="timer-label">Temps restant</span>
+        <span class="timer-value" [ngClass]="{ 'danger': quizRemainingSeconds <= 60 }">
+          {{ quizTimeDisplay }}
+        </span>
+        <div class="timer-bar">
+          <div class="timer-bar-fill" [style.width.%]="quizProgressPercent"></div>
+        </div>
+      </div>
+      <button class="close-btn" (click)="resetQuiz()">✕</button>
+    </div>
+
+    <div *ngIf="quizQuestions.length === 0 && !quizResult" class="quiz-empty">
+      <p>No quiz questions available yet for this certification.</p>
+      <button type="button" class="submit-quiz-btn" (click)="seedDefaultQuestions()">
+        Auto-create default questions
+      </button>
+    </div>
+
+    <!-- Quiz tips -->
+    <div class="quiz-tips" *ngIf="quizQuestions.length && !quizResult">
+      <h3>Conseils pour réussir</h3>
+      <ul>
+        <li>Répondez d'abord aux questions faciles, revenez ensuite aux plus difficiles.</li>
+        <li>Surveillez le temps restant en haut à droite.</li>
+        <li>Vérifiez vos réponses avant de soumettre le quiz.</li>
+      </ul>
+    </div>
+
+    <!-- Quiz Questions -->
+    <form *ngIf="quizQuestions.length > 0 && !quizResult" (ngSubmit)="submitQuiz()" class="quiz-form">
+
+      <div class="question-nav">
+        <div class="question-nav-main">
+          <span class="question-counter">
+            Question {{ currentQuestionIndex + 1 }} / {{ quizQuestions.length }}
+          </span>
+          <div class="question-nav-buttons">
+            <button type="button"
+                    class="nav-btn"
+                    (click)="prevQuestion()"
+                    [disabled]="currentQuestionIndex === 0">
+              Précédente
+            </button>
+            <button type="button"
+                    class="nav-btn"
+                    (click)="nextQuestion()"
+                    [disabled]="currentQuestionIndex + 1 >= quizQuestions.length">
+              Suivante
+            </button>
+          </div>
+        </div>
+
+        <div class="question-nav-grid">
+          <button type="button"
+                  class="question-dot"
+                  *ngFor="let q of quizQuestions; let i = index"
+                  [class.question-dot--current]="i === currentQuestionIndex"
+                  [class.question-dot--answered]="isQuestionAnswered(q.id!)"
+                  (click)="goToQuestion(i)">
+            {{ i + 1 }}
+          </button>
+        </div>
+      </div>
+
+      <div class="quiz-question" *ngIf="quizQuestions[currentQuestionIndex] as q">
+        <div class="quiz-question-header">
+          <span class="quiz-question-number">Question {{ currentQuestionIndex + 1 }}</span>
+          <span class="quiz-question-chip">Choix unique</span>
+        </div>
+        <p class="question-text">{{ q.questionText }}</p>
+
+        <div class="options">
+          <label class="option" *ngFor="let opt of shuffledOptions[q.id!]">
+            <span class="option-letter">{{ opt.key }}</span>
+            <input
+              type="radio"
+              [name]="'q' + q.id"
+              [value]="opt.key"
+              (change)="selectAnswer(q.id!, opt.key)"
+              [checked]="quizAnswers[q.id!] === opt.key"
+            />
+            <span class="option-text">{{ opt.text }}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="quiz-footer">
+        <div class="quiz-progress">
+          Answered: {{ (quizAnswers | keyvalue).length }} / {{ quizQuestions.length }}
+        </div>
+        <button type="submit"
+                class="submit-quiz-btn"
+                [disabled]="isSubmittingQuiz || (quizAnswers | keyvalue).length < quizQuestions.length">
+          {{ isSubmittingQuiz ? 'Submitting...' : 'Submit Quiz' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Quiz Question Management (authoring) -->
+    <div class="quiz-manage" *ngIf="!quizResult">
+      <div class="quiz-manage-header">
+        <h3>Manage Questions for this Certification</h3>
+        <button type="button" class="secondary" (click)="beginManageQuestions()">
+          {{ isManagingQuestions ? 'New Question' : 'Start Managing Questions' }}
+        </button>
+      </div>
+
+      <div *ngIf="isManagingQuestions" class="quiz-manage-body">
+        <form (ngSubmit)="saveQuestion()" class="question-form">
+          <label>
+            Question Text
+            <textarea
+              [(ngModel)]="editingQuestion!.questionText"
+              name="questionText"
+              rows="3"
+              required
+            ></textarea>
+          </label>
+
+          <div class="options-grid">
+            <label>
+              Option A
+              <input
+                type="text"
+                [(ngModel)]="editingQuestion!.optionA"
+                name="optionA"
+                required
+              />
+            </label>
+
+            <label>
+              Option B
+              <input
+                type="text"
+                [(ngModel)]="editingQuestion!.optionB"
+                name="optionB"
+                required
+              />
+            </label>
+
+            <label>
+              Option C
+              <input
+                type="text"
+                [(ngModel)]="editingQuestion!.optionC"
+                name="optionC"
+                required
+              />
+            </label>
+
+            <label>
+              Option D
+              <input
+                type="text"
+                [(ngModel)]="editingQuestion!.optionD"
+                name="optionD"
+                required
+              />
+            </label>
+          </div>
+
+          <label class="correct-option-label">
+            Correct Option
+            <select [(ngModel)]="editingQuestion!.correctOption" name="correctOption">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </label>
+
+          <div class="question-form-actions">
+            <button type="submit" class="save-btn">
+              {{ editingQuestion?.id ? 'Save Changes' : 'Add Question' }}
+            </button>
+            <button type="button" class="cancel-btn" (click)="startNewQuestion()">
+              Clear
+            </button>
+          </div>
+        </form>
+
+        <div class="question-list" *ngIf="quizAllQuestions.length > 0">
+          <h4>Existing Questions</h4>
+          <ul>
+            <li *ngFor="let q of quizAllQuestions">
+              <div class="question-list-item">
+                <span>{{ q.questionText }}</span>
+                <div class="question-list-actions">
+                  <button type="button" (click)="editExistingQuestion(q)">Edit</button>
+                  <button type="button" class="danger" (click)="deleteQuestion(q)">Delete</button>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Result & Certificate Template -->
+    <div *ngIf="quizResult" class="quiz-result-wrapper">
+      <div class="quiz-result">
+        <div class="quiz-result-header">
+          <h3>Résultat du quiz</h3>
+          <span class="score-pill" [ngClass]="quizResult.passed ? 'score-pill--passed' : 'score-pill--failed'">
+            {{ quizResult.scorePercentage | number:'1.0-2' }}%
+          </span>
+        </div>
+
+        <div class="quiz-result-grid">
+          <div class="quiz-result-item">
+            <span class="label">Réponses correctes</span>
+            <span class="value">{{ quizResult.correctAnswers }} / {{ (quizQuestions.length || quizResult.totalQuestions) }}</span>
+          </div>
+          <div class="quiz-result-item">
+            <span class="label">Score</span>
+            <span class="value">{{ quizResult.scorePercentage | number:'1.0-2' }}%</span>
+          </div>
+          <div class="quiz-result-item">
+            <span class="label">Statut</span>
+            <span class="value" [ngClass]="quizResult.passed ? 'passed' : 'failed'">
+              {{ quizResult.passed ? ('Réussi (≥' + effectivePassThreshold + '%)') : 'Échoué' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- SUCCESS: Certificate auto-generated — shown first when passed -->
+        <div *ngIf="quizResult.passed" class="certificate-success-block" #certificateBlock>
+          <p class="certificate-generated-msg">
+            <span class="certificate-generated-icon">✓</span>
+            Votre certificat a été généré. Téléchargez-le ou imprimez-le ci-dessous.
+          </p>
+          <div class="certificate-card cert-card-pro">
+            <div class="certificate-border">
+              <div class="certificate-inner">
+                <div class="certificate-header">
+                  <div class="certificate-badge">EZ Certifications</div>
+                  <h2>Certificate of Achievement</h2>
+                  <p class="certificate-subtitle">
+                    This certifies that the candidate has successfully passed the knowledge assessment.
+                  </p>
+                </div>
+                <div class="certificate-main">
+                  <p class="certificate-label">Module</p>
+                  <h3 class="cert-name">{{ selectedCertificationForQuiz.name }}</h3>
+                  <p class="cert-desc">{{ selectedCertificationForQuiz.description }}</p>
+                  <p class="cert-meta">
+                    Version {{ selectedCertificationForQuiz.version }} · Valid {{ selectedCertificationForQuiz.validityDays }} days
+                  </p>
+                </div>
+                <div class="certificate-footer">
+                  <div class="certificate-signature">
+                    <span class="line"></span>
+                    <span class="label">Training Manager</span>
+                  </div>
+                  <div class="certificate-date">
+                    <span class="label">Score</span>
+                    <span class="value">{{ quizResult.scorePercentage | number:'1.0-2' }}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="print-btn" (click)="printCertificate()">Télécharger / Imprimer le certificat</button>
+          </div>
+        </div>
+
+        <!-- Per-question feedback (after certificate when passed) -->
+        <div class="quiz-review" *ngIf="quizQuestions.length">
+          <h4>Revoir les questions</h4>
+          <div class="quiz-review-item" *ngFor="let q of quizQuestions">
+            <div class="quiz-review-header">
+              <span class="quiz-review-title">{{ q.questionText }}</span>
+              <span class="quiz-review-badge"
+                    [ngClass]="{
+                      'quiz-review-badge--correct': quizFeedback[q.id!] === 'correct',
+                      'quiz-review-badge--wrong': quizFeedback[q.id!] === 'wrong',
+                      'quiz-review-badge--unanswered': quizFeedback[q.id!] === 'unanswered'
+                    }">
+                {{ quizFeedback[q.id!] === 'correct' ? 'Correct' : quizFeedback[q.id!] === 'wrong' ? 'Incorrect' : 'Non répondu' }}
+              </span>
+            </div>
+            <p class="quiz-review-line">
+              <strong>Votre réponse :</strong>
+              <span *ngIf="quizAnswers[q.id!] as userKey; else noAnswer">{{ userKey }} — {{ getOptionTextForKey(q, userKey) || 'N/A' }}</span>
+              <ng-template #noAnswer><em>Aucune réponse</em></ng-template>
+            </p>
+            <p class="quiz-review-line">
+              <strong>Bonne réponse :</strong>
+              <span>{{ q.correctOption }} — {{ getOptionTextForKey(q, q.correctOption || '') }}</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- When failed: suggest courses -->
+      <div *ngIf="!quizResult.passed" class="suggested-courses-block">
+        <h4 class="suggested-courses-title">Formations suggérées pour vous préparer</h4>
+        <p class="suggested-courses-intro">
+          Renforcez vos connaissances avec ces formations avant de retenter le quiz.
+        </p>
+        <div *ngIf="suggestedCoursesLoading" class="suggested-courses-loading">
+          Chargement des formations…
+        </div>
+        <div *ngIf="!suggestedCoursesLoading && suggestedCourses.length" class="suggested-courses-grid">
+          <app-course-card *ngFor="let course of suggestedCourses" [course]="course"></app-course-card>
+        </div>
+        <div *ngIf="!suggestedCoursesLoading && suggestedCourses.length" class="suggested-courses-cta">
+          <a routerLink="/courses" class="suggested-courses-link">Voir toutes les formations →</a>
+        </div>
+      </div>
+
+      <button class="retry-btn" *ngIf="!quizResult.passed" (click)="quizResult = null">Réessayer</button>
+      <button type="button" class="close-btn secondary" (click)="resetQuiz()">Fermer</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- Notifications Panel (all for user) -->
+  <div class="side-panel" *ngIf="showNotifications && !perCertNotificationsCert">
+    <div class="panel-header">
+      <h2>Mes notifications</h2>
+      <button class="close-btn" (click)="closeNotifications()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p *ngIf="notificationsList.length === 0" class="empty-msg">Aucune notification.</p>
+      <div class="notification-item" *ngFor="let n of notificationsList">
+        <span class="notif-type" [class.expired]="n.type === 'EXPIRED'">{{ n.type || 'Info' }}</span>
+        <p class="notif-message">{{ n.message }}</p>
+        <small class="notif-date">{{ n.sentAt | date:'short' }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-cert Notifications Panel -->
+  <div class="side-panel" *ngIf="perCertNotificationsCert">
+    <div class="panel-header">
+      <h2>Notifications – {{ perCertNotificationsCert.name }}</h2>
+      <button class="close-btn" (click)="closePerCertNotifications()">✕</button>
+    </div>
+    <div class="panel-body">
+      <p *ngIf="perCertNotificationsList.length === 0" class="empty-msg">Aucune notification pour cette certification.</p>
+      <div class="notification-item" *ngFor="let n of perCertNotificationsList">
+        <span class="notif-type" [class.expired]="n.type === 'EXPIRED'">{{ n.type || 'Info' }}</span>
+        <p class="notif-message">{{ n.message }}</p>
+        <small *ngIf="n.recipientEmail" class="text-muted">→ {{ n.recipientEmail }}</small>
+        <small class="notif-date">{{ n.sentAt | date:'short' }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Panel (Quiz + Audit tabs) -->
+  <div class="side-panel" *ngIf="showHistory">
+    <div class="panel-header">
+      <h2>Historique</h2>
+      <button class="close-btn" (click)="closeHistory()">✕</button>
+    </div>
+    <div class="panel-tabs">
+      <button [class.active]="historyTab === 'quiz'" (click)="historyTab = 'quiz'">Quiz</button>
+      <button [class.active]="historyTab === 'audit'" (click)="historyTab = 'audit'; loadAuditForSelectedCert()">Modifications</button>
+    </div>
+    <div class="panel-body">
+      <!-- Quiz tab -->
+      <div *ngIf="historyTab === 'quiz'">
+        <p *ngIf="myAttempts.length === 0" class="empty-msg">Aucun quiz passé.</p>
+        <div class="history-item" *ngFor="let a of myAttempts">
+          <strong>{{ a.certification.name }}</strong>
+          <span class="score-badge" [class.passed]="a.passed" [class.failed]="!a.passed">
+            {{ a.correctAnswers }} / {{ a.totalQuestions }} · {{ a.scorePercentage | number:'1.0-0' }}%
+          </span>
+          <span class="status" [class.passed]="a.passed" [class.failed]="!a.passed">
+            {{ a.passed ? 'Réussi' : 'Échoué' }}
+          </span>
+          <small>{{ a.attemptedAt | date:'short' }}</small>
+        </div>
+      </div>
+      <!-- Audit tab -->
+      <div *ngIf="historyTab === 'audit'">
+        <label class="audit-cert-select">
+          <span>Certification :</span>
+          <select [(ngModel)]="auditSelectedCertId" (ngModelChange)="loadAuditForSelectedCert()">
+            <option [ngValue]="null">-- Choisir --</option>
+            <option *ngFor="let c of filteredCertifications" [ngValue]="c.id">{{ c.name }}</option>
+          </select>
+        </label>
+        <p *ngIf="!auditSelectedCertId" class="empty-msg">Sélectionnez une certification pour voir l'historique des modifications.</p>
+        <p *ngIf="auditSelectedCertId && auditLogs.length === 0" class="empty-msg">Aucune modification enregistrée.</p>
+        <div class="audit-list" *ngIf="auditLogs.length">
+          <div class="audit-item" *ngFor="let log of auditLogs">
+            <span class="audit-date">{{ log.changedAt | date:'short' }}</span>
+            <span class="audit-action">{{ log.action }}</span>
+            <span class="audit-author">{{ log.changedBy || '-' }}</span>
+            <span class="audit-version">v{{ log.documentVersion || '-' }}</span>
+            <small *ngIf="log.oldValue || log.newValue">{{ log.oldValue }} → {{ log.newValue }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

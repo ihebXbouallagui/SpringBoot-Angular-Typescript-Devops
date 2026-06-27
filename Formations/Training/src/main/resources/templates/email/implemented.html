@@ -1,0 +1,80 @@
+<!-- src/main/resources/templates/email/implemented.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Suggestion implémentée !</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f4f7fb; padding: 20px; }
+        .email-container { max-width: 600px; margin: 0 auto; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); padding: 40px 30px; text-align: center; }
+        .logo { width: 120px; margin-bottom: 20px; }
+        .header h1 { color: white; font-size: 28px; margin-bottom: 10px; }
+        .header p { color: rgba(255,255,255,0.9); }
+        .content { padding: 40px 30px; }
+        .greeting { font-size: 18px; color: #0f172a; margin-bottom: 20px; font-weight: 600; }
+        .badge-implemented { background: #ede9fe; color: #5b21b6; padding: 8px 20px; border-radius: 30px; display: inline-block; font-weight: bold; margin: 20px 0; }
+        .success-box { background: #f5f3ff; border: 2px solid #a855f7; border-radius: 16px; padding: 25px; margin: 25px 0; text-align: center; }
+        .formation-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .formation-title { font-size: 20px; color: #0f172a; font-weight: 700; margin-bottom: 5px; }
+        .formation-meta { color: #64748b; margin-bottom: 15px; }
+        .btn { display: inline-block; background: #7c3aed; color: white; text-decoration: none; padding: 14px 35px; border-radius: 30px; font-weight: 600; font-size: 16px; }
+        .btn-secondary { background: white; color: #7c3aed; border: 2px solid #7c3aed; margin-left: 10px; }
+        .footer { background: #f8fafc; padding: 30px; text-align: center; border-top: 1px solid #e2e8f0; color: #64748b; }
+    </style>
+</head>
+<body>
+<div class="email-container">
+    <div class="header">
+        <img src="https://ez-learning.com/assets/images/email/logo-ez.png" alt="EZ-Learning" class="logo">
+        <h1>🚀 C'est en ligne !</h1>
+        <p>Votre suggestion est maintenant disponible</p>
+    </div>
+
+    <div class="content">
+        <div class="greeting">
+            Bonjour <span th:text="${clientName}">Client</span>,
+        </div>
+
+        <div class="badge-implemented">🎉 IMPLÉMENTÉE</div>
+
+        <p style="font-size: 18px; margin: 20px 0;">
+            <strong>Excellente nouvelle !</strong> Votre suggestion pour la formation
+            <strong th:text="${suggestionTitle}">"Titre formation"</strong>
+            a été implémentée avec succès.
+        </p>
+
+        <div th:if="${createdFormationTitle != null}" class="success-box">
+            <div style="font-size: 48px; margin-bottom: 15px;">✨</div>
+            <h3 style="color: #5b21b6; margin-bottom: 10px;" th:text="${createdFormationTitle}">Titre formation</h3>
+            <p>La formation est maintenant disponible sur notre plateforme !</p>
+        </div>
+
+        <div class="admin-comment" th:if="${adminComment != null}" style="background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <strong>💬 Commentaire de notre équipe :</strong>
+            <p style="margin-top: 10px;" th:text="${adminComment}">Commentaire admin</p>
+        </div>
+
+        <div style="text-align: center; margin: 35px 0;">
+            <a th:href="@{'https://ez-learning.com/courses/' + ${createdFormationId}}" class="btn">
+                🚀 Voir la formation
+            </a>
+            <a href="https://ez-learning.com/courses" class="btn btn-secondary" style="margin-left: 10px;">
+                Explorer le catalogue
+            </a>
+        </div>
+
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; text-align: center;">
+            <p style="color: #0f172a;">Merci d'avoir contribué à l'enrichissement de notre catalogue !</p>
+            <p style="color: #64748b; font-size: 14px; margin-top: 10px;">Votre idée fait maintenant partie d'EZ-Learning.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        Nous sommes fiers de compter des contributeurs comme vous !<br>
+        <small>À très bientôt sur EZ-Learning</small>
+    </div>
+</div>
+</body>
+</html>

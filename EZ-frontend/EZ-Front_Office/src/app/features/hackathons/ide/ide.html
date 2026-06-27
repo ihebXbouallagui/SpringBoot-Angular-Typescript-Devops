@@ -1,0 +1,142 @@
+<div class="ide-layout">
+
+  <!-- Sidebar gauche : liste des défis -->
+  <div class="sidebar">
+    <div class="progress-wrap">
+      <div class="progress-label">variables</div>
+      <div class="progress-bar"><div class="progress-fill" [style.width.%]="(currentIndex+1)/(defis.length||1)*100"></div></div>
+    </div>
+
+    <ul class="challenge-list">
+      <li *ngFor="let d of defis; let i = index" class="challenge-item" [class.active]="i === currentIndex" (click)="setQuestionFromIndex(i)">
+        <div class="circle">{{ i+1 }}</div>
+        <div class="label">
+          <div class="type">{{ d.type ?? 'CHALLENGE' }}</div>
+          <div class="title">{{ d.title }}</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="pos">{{ currentIndex + 1 }} / {{ defis.length || 0 }}</div>
+    </div>
+  </div>
+
+  <!-- Partie droite -->
+  <div class="main-content">
+
+    <!-- Header / titre -->
+    <div class="page-header">
+      <div class="breadcrumbs">Home &gt; Hackathon &gt; {{ question?.title }}</div>
+      <h1 class="page-title">{{ question?.title }}</h1>
+      <p class="lead">{{ question?.description }}</p>
+      <div class="header-meta" *ngIf="hackathon">
+        <span class="badge-type" [class.badge-equipe]="hackathon.type === 'EQUIPE'" [class.badge-indiv]="hackathon.type !== 'EQUIPE'">
+          {{ hackathon.type === 'EQUIPE' ? '👥 Équipe' : '🧑 Individuel' }}
+        </span>
+        <span class="badge-reward" *ngIf="hackathon.reward">🏅 {{ hackathon.reward }}</span>
+      </div>
+
+      <!-- Team Code Section (only for EQUIPE hackathons) -->
+      <div class="team-code-section" *ngIf="hackathon?.type === 'EQUIPE'">
+        <div class="team-code-box" *ngIf="myTeamCode">
+          <span class="label">🔑 Code d'équipe :</span>
+          <span class="code">{{ myTeamCode }}</span>
+          <button class="copy-btn" (click)="copyTeamCode()" title="Copier le code">📋</button>
+        </div>
+        <button class="join-team-btn" (click)="openJoinModal()">Rejoindre une équipe</button>
+      </div>
+
+      <div class="header-actions">
+        <button class="trophy-btn" title="Leaderboard" (click)="toggleLeaderboard()">🏆</button>
+      </div>
+    </div>
+
+    <!-- IDE -->
+    <div class="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-container" #editorContainer [ngClass]="{'success': validationStatus === 'success', 'failure': validationStatus === 'failure'}"></div>
+        <button class="run-btn" aria-label="Run code" (click)="runCode(currentRunLang)">Run Code</button>
+      </div>
+
+      <div class="resizer" #resizer title="Drag to resize" aria-hidden="true"></div>
+    </div>
+
+    <!-- Actions: language selector + timer -->
+    <div class="actions">
+      <div class="lang-select">
+        <select #lang (change)="currentRunLang = lang.value">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+        </select>
+      </div>
+      <div class="timer-inline">⏱️ {{ timerDisplay }}</div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <h4>🖥️ Output</h4>
+      <pre>{{ codeOutput }}</pre>
+    </div>
+
+    <!-- Leaderboard Drawer -->
+    <div class="leaderboard-overlay" *ngIf="showLeaderboard">
+      <div class="leaderboard-backdrop" (click)="toggleLeaderboard()"></div>
+      <aside class="leaderboard-drawer">
+        <div class="drawer-header">
+          <h3>Leaderboard</h3>
+          <button class="close-drawer" (click)="toggleLeaderboard()">✖</button>
+        </div>
+        <div class="drawer-body">
+          <div *ngIf="leaderboardLoading" class="loader">Chargement...</div>
+          <div *ngIf="leaderboardError" class="error">Erreur: {{ leaderboardError }}</div>
+          <table *ngIf="!leaderboardLoading && !leaderboardError && leaderboard?.length" class="leaderboard-table">
+            <thead>
+              <tr><th>Rank</th><th>Username</th><th>Score</th><th>Time</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of leaderboard; let i = index" [class.me]="isCurrentUser(row.userId)" [class.top1]="i===0" [class.top2]="i===1" [class.top3]="i===2">
+                <td class="rank">{{ i+1 }}</td>
+                <td class="user">{{ row.username }} <span *ngIf="isCurrentUser(row.userId)" class="you-badge">You</span></td>
+                <td class="score">{{ row.totalScore }}</td>
+                <td class="time">{{ formatTime(row.totalTime) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="!leaderboardLoading && !leaderboardError && (!leaderboard || leaderboard.length===0)" class="empty">Aucun classement disponible.</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Join Team Modal -->
+    <div class="modal-overlay" *ngIf="showJoinModal">
+      <div class="modal-backdrop" (click)="closeJoinModal()"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Rejoindre une équipe</h3>
+          <button class="close-modal" (click)="closeJoinModal()">✖</button>
+        </div>
+        <div class="modal-body">
+          <p>Entrez le code à 4 chiffres de l'équipe :</p>
+          <input 
+            type="text" 
+            [(ngModel)]="joinCodeInput" 
+            maxlength="4" 
+            placeholder="0000"
+            class="code-input"
+            (keyup.enter)="joinTeamByCode()"
+          />
+          <div class="error-msg" *ngIf="joinError">{{ joinError }}</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeJoinModal()">Annuler</button>
+          <button class="btn-join" (click)="joinTeamByCode()">Rejoindre</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

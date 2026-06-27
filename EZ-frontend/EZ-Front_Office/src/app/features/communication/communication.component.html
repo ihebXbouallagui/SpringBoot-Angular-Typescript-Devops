@@ -1,0 +1,92 @@
+<div class="comm-page">
+  <!-- Hero -->
+  <section class="comm-hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-icon">💬</div>
+      <h1>Communications</h1>
+      <p>Restez informé des dernières annonces, messages et alertes de la plateforme EzLearning.</p>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="comm-filters">
+    <div class="filters-container">
+      <button class="filter-btn" [class.active]="activeFilter === 'ALL'" (click)="setFilter('ALL')">
+        🌐 Tous
+      </button>
+      <button class="filter-btn announce" [class.active]="activeFilter === 'ANNOUNCE'" (click)="setFilter('ANNOUNCE')">
+        📢 Annonces
+      </button>
+      <button class="filter-btn message" [class.active]="activeFilter === 'MESSAGE'" (click)="setFilter('MESSAGE')">
+        💬 Messages
+      </button>
+      <button class="filter-btn alert" [class.active]="activeFilter === 'ALERT'" (click)="setFilter('ALERT')">
+        🚨 Alertes
+      </button>
+    </div>
+  </section>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="state-container">
+    <div class="spinner"></div>
+    <p>Chargement des communications...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="state-container">
+    <div class="error-card">
+      <span class="error-icon">⚠️</span>
+      <h3>Erreur de connexion</h3>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="load()">Réessayer</button>
+    </div>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!loading && !error && filtered.length === 0" class="state-container">
+    <div class="empty-card">
+      <span class="empty-icon">📭</span>
+      <h3>Aucune communication</h3>
+      <p>Aucune communication disponible pour le moment.</p>
+    </div>
+  </div>
+
+  <!-- Cards Grid -->
+  <section *ngIf="!loading && !error && filtered.length > 0" class="comm-grid">
+    <div *ngFor="let comm of filtered" class="comm-card" [class]="'comm-card--' + getTypeClass(comm.type)">
+      <!-- Header -->
+      <div class="card-header">
+        <div class="card-type-badge" [class]="'badge--' + getTypeClass(comm.type)">
+          <span>{{ getTypeIcon(comm.type) }}</span>
+          <span>{{ getTypeLabel(comm.type) }}</span>
+        </div>
+        <div *ngIf="!comm.isRead" class="unread-dot" title="Non lu"></div>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body">
+        <h2 class="card-title">{{ comm.subject }}</h2>
+        <p class="card-message">{{ comm.message }}</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer">
+        <div class="sender-info" *ngIf="comm.senderName">
+          <span class="sender-avatar">{{ comm.senderName.charAt(0).toUpperCase() }}</span>
+          <div>
+            <span class="sender-name">{{ comm.senderName }}</span>
+            <span *ngIf="comm.senderEmail" class="sender-email">{{ comm.senderEmail }}</span>
+          </div>
+        </div>
+        <div class="card-date">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          {{ formatDate(comm.createdAt) }}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

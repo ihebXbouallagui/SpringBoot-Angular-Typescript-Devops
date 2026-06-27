@@ -1,0 +1,225 @@
+<div class="job-offers-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-briefcase"></i>
+        Offres d'Emploi
+      </h1>
+      <p class="page-subtitle">
+        Gérez et consultez toutes les offres d'emploi disponibles
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-postulations" (click)="navigateToPostulations()">
+        <i class="fas fa-file-alt"></i>
+        Postulations
+      </button>
+      <button class="btn-add" (click)="navigateToAdd()">
+        <i class="fas fa-plus"></i>
+        Nouvelle Offre
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-container">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onSearchChange()"
+        placeholder="Rechercher une offre par nom..."
+        class="search-input"
+      />
+      <button *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()" class="clear-btn">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="search-results" *ngIf="searchTerm">
+      <span>{{ filteredJobOffers.length }} résultat(s) trouvé(s)</span>
+    </div>
+  </div>
+
+  <!-- Job Offers List -->
+  <div class="job-offers-list">
+    <div class="job-card" *ngFor="let job of filteredJobOffers; let i = index" [attr.data-index]="i">
+
+      <!-- Card Header -->
+      <div class="job-card-header">
+        <div class="job-main-info">
+          <div class="company-logo">
+            <i class="fas fa-building"></i>
+          </div>
+
+          <div class="job-title-section">
+            <h3 class="job-title">
+              {{ job.nameJoboffer }}
+            </h3>
+
+            <p class="company-name" *ngIf="job.company">
+              <i class="fas fa-building"></i>
+              {{ job.company.nameCompany }}
+            </p>
+          </div>
+        </div>
+
+        <span class="job-status"
+              [ngClass]="getStatusClass(job.offerStatus)">
+          {{ getStatusText(job.offerStatus) }}
+        </span>
+      </div>
+
+      <!-- Card Body -->
+      <div class="job-card-body">
+        <p class="job-description">
+          {{ job.descriptionOffer }}
+        </p>
+
+        <!-- Job Details -->
+        <div class="job-details">
+          <div class="detail-item" *ngIf="job.company">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ job.company.cityCompany || 'Non spécifié' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <i class="fas fa-clock"></i>
+            <span>{{ job.contratTypeoffer || 'Non spécifié' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>{{ job.offerSalary || 'Non spécifié' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <i class="fas fa-calendar"></i>
+            <span>
+              Publié le {{ job.offerDate | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="requirements-section">
+          <h4 class="requirements-title">
+            <i class="fas fa-list-check"></i>
+            Compétences Requises
+          </h4>
+
+          <div class="requirements-tags">
+            <span class="tag">
+              {{ job.skillsOffer }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Footer -->
+      <div class="job-card-footer">
+        <div class="footer-info">
+          <span class="applicants-count">
+            <i class="fas fa-user-group"></i>
+            {{ job.postulationNumber || 0 }} candidatures
+          </span>
+
+          <span class="deadline">
+            <i class="fas fa-hourglass-end"></i>
+            Date limite:
+            {{ job.deadlineOffer | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+
+        <div class="footer-actions">
+          <button class="btn-action btn-view" (click)="viewJobOffer(job.idJoboffer)">
+            <i class="fas fa-eye"></i>
+            Voir
+          </button>
+
+          <button class="btn-action btn-edit" (click)="editJobOffer(job.idJoboffer)">
+            <i class="fas fa-edit"></i>
+            Modifier
+          </button>
+
+          <button class="btn-action btn-delete" (click)="deleteJobOffer(job.idJoboffer)">
+            <i class="fas fa-trash"></i>
+            Supprimer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredJobOffers.length === 0 && !searchTerm">
+    <i class="fas fa-briefcase"></i>
+    <h3>Aucune offre d'emploi</h3>
+    <p>Commencez par créer votre première offre d'emploi</p>
+    <button class="btn-add" (click)="navigateToAdd()">
+      <i class="fas fa-plus"></i>
+      Créer une Offre
+    </button>
+  </div>
+
+  <!-- No Search Results -->
+  <div class="empty-state" *ngIf="filteredJobOffers.length === 0 && searchTerm">
+    <i class="fas fa-search"></i>
+    <h3>Aucun résultat trouvé</h3>
+    <p>Aucune offre ne correspond à "{{ searchTerm }}"</p>
+    <button class="btn-add" (click)="searchTerm = ''; onSearchChange()">
+      <i class="fas fa-times"></i>
+      Effacer la recherche
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="jobOffers.length > 0">
+    <div class="stat-card">
+      <div class="stat-icon active">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ (jobOffers | filter:'ACTIVE').length }}</h3>
+        <p>Offres Actives</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon total">
+        <i class="fas fa-briefcase"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ jobOffers.length }}</h3>
+        <p>Total Offres</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon applicants">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ getTotalApplicants() }}</h3>
+        <p>Candidatures</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon closed">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ (jobOffers | filter:'CLOSED').length }}</h3>
+        <p>Offres Fermées</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Section -->
+  <div class="chart-container" *ngIf="jobOffers.length > 0">
+    <canvas #companyChart></canvas>
+  </div>
+</div>

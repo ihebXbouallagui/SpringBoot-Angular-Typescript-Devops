@@ -1,0 +1,123 @@
+<div class="add-company-container">
+  <div class="form-header">
+    <h1 class="form-title">
+      <i class="fas fa-edit"></i>
+      Modifier l'Entreprise
+    </h1>
+    <p class="form-subtitle">Modifiez les informations de l'entreprise</p>
+  </div>
+
+  <form [formGroup]="companyForm" (ngSubmit)="onSubmit()" class="company-form">
+    <div class="form-group">
+      <label for="nameCompany">
+        <i class="fas fa-building"></i>
+        Nom de l'entreprise
+      </label>
+      <input
+        type="text"
+        id="nameCompany"
+        formControlName="nameCompany"
+        placeholder="Ex: Google"
+        class="form-control"
+        [class.error]="f['nameCompany'].invalid && f['nameCompany'].touched"
+      />
+      <div class="error-message" *ngIf="f['nameCompany'].invalid && f['nameCompany'].touched">
+        <span *ngIf="f['nameCompany'].errors?.['required']">Le nom est requis</span>
+        <span *ngIf="f['nameCompany'].errors?.['minlength']">Minimum 2 caractères</span>
+        <span *ngIf="f['nameCompany'].errors?.['maxlength']">Maximum 100 caractères</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="cityCompany">
+        <i class="fas fa-city"></i>
+        Ville
+      </label>
+      <input
+        type="text"
+        id="cityCompany"
+        formControlName="cityCompany"
+        placeholder="Ex: Paris"
+        class="form-control"
+        [class.error]="f['cityCompany'].invalid && f['cityCompany'].touched"
+      />
+      <div class="error-message" *ngIf="f['cityCompany'].invalid && f['cityCompany'].touched">
+        <span *ngIf="f['cityCompany'].errors?.['required']">La ville est requise</span>
+        <span *ngIf="f['cityCompany'].errors?.['minlength']">Minimum 2 caractères</span>
+        <span *ngIf="f['cityCompany'].errors?.['maxlength']">Maximum 50 caractères</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="locationCompany">
+        <i class="fas fa-map-marker-alt"></i>
+        Localisation
+      </label>
+      <input
+        type="text"
+        id="locationCompany"
+        formControlName="locationCompany"
+        placeholder="Ex: France"
+        class="form-control"
+        [class.error]="f['locationCompany'].invalid && f['locationCompany'].touched"
+      />
+      <div class="error-message" *ngIf="f['locationCompany'].invalid && f['locationCompany'].touched">
+        <span *ngIf="f['locationCompany'].errors?.['required']">La localisation est requise</span>
+        <span *ngIf="f['locationCompany'].errors?.['minlength']">Minimum 5 caractères</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="latitude">
+          <i class="fas fa-map-pin"></i>
+          Latitude
+        </label>
+        <input
+          type="number"
+          step="any"
+          id="latitude"
+          formControlName="latitude"
+          placeholder="Ex: 36.8065"
+          class="form-control"
+          [class.error]="f['latitude'].invalid && f['latitude'].touched"
+        />
+        <small class="form-hint">Coordonnée GPS (optionnel)</small>
+        <div class="error-message" *ngIf="f['latitude'].invalid && f['latitude'].touched">
+          <span *ngIf="f['latitude'].errors?.['pattern']">Format invalide (ex: 36.8065)</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="longitude">
+          <i class="fas fa-map-pin"></i>
+          Longitude
+        </label>
+        <input
+          type="number"
+          step="any"
+          id="longitude"
+          formControlName="longitude"
+          placeholder="Ex: 10.1815"
+          class="form-control"
+          [class.error]="f['longitude'].invalid && f['longitude'].touched"
+        />
+        <small class="form-hint">Coordonnée GPS (optionnel)</small>
+        <div class="error-message" *ngIf="f['longitude'].invalid && f['longitude'].touched">
+          <span *ngIf="f['longitude'].errors?.['pattern']">Format invalide (ex: 10.1815)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" (click)="onCancel()" class="btn-cancel">
+        <i class="fas fa-times"></i>
+        Annuler
+      </button>
+      <button type="submit" [disabled]="!companyForm.valid" class="btn-submit">
+        <i class="fas fa-check"></i>
+        Modifier l'entreprise
+      </button>
+    </div>
+  </form>
+</div>

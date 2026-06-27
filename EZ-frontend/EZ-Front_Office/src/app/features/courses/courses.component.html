@@ -1,0 +1,334 @@
+<!-- src/app/features/courses/courses.component.html - FRONT OFFICE -->
+<div class="courses-container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <h1>🎓 Available Courses</h1>
+      <p>Choose the course that matches your professional goals</p>
+    </div>
+    <div class="header-actions">
+      <!-- Premium Sort Dropdown -->
+      <div class="sort-wrapper">
+        <i class="fas fa-filter icon-filter"></i>
+        <select [(ngModel)]="sortBy" (change)="sortCourses(sortBy)" class="sort-select">
+          <option value="default">Default Order</option>
+          <option value="rating">⭐️ Highest Rated</option>
+        </select>
+      </div>
+      <app-suggestion-button (openModal)="openSuggestionModal()"></app-suggestion-button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="isLoading" class="loader-container">
+    <div class="loader"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error-message">{{ error }}</div>
+
+  <!-- Courses grid -->
+  <div *ngIf="!isLoading && !error" class="formations-grid">
+    <div *ngFor="let formation of formations" class="formation-card">
+
+      <div class="card-header" [ngClass]="{
+        'beginner': formation.level === 'Beginner',
+        'intermediate': formation.level === 'Intermediate',
+        'advanced': formation.level === 'Advanced'
+      }">
+        <div class="price-tag">
+          <span class="currency">$</span>
+          <span class="amount">{{ formation.price }}</span>
+        </div>
+        <span class="level-badge">{{ formation.level }}</span>
+      </div>
+
+      <div class="card-body">
+        <!-- Prominent Rating Section -->
+        <div class="rating-highlight" *ngIf="getReviewCount(formation.id!) > 0">
+           <div class="rating-score">{{ getRating(formation.id!) }}</div>
+           <div class="rating-details">
+             <div class="rating-stars">
+               <i class="fas fa-star" *ngFor="let s of [1,2,3,4,5]" 
+                  [ngClass]="getRating(formation.id!) >= s ? 'fas' : 'far'"></i>
+             </div>
+             <span class="rating-label">Note Globale ({{ getReviewCount(formation.id!) }} avis)</span>
+           </div>
+        </div>
+
+        <h2>{{ formation.title }}</h2>
+        <p class="description">{{ formation.description }}</p>
+
+        <div class="key-info">
+          <div class="info-item">
+            <span class="icon">⏱️</span>
+            <span>{{ formation.duration }}</span>
+          </div>
+          <div class="info-item">
+            <span class="icon">📜</span>
+            <span>{{ formation.certificate ? 'Certificate included' : 'Optional certificate' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="icon">💻</span>
+            <span>{{ formation.project ? 'Hands-on project' : 'Practical exercises' }}</span>
+          </div>
+        </div>
+
+        <div class="prerequisites">
+          <strong>Prerequisites:</strong>
+          <p>{{ formation.prerequisites }}</p>
+        </div>
+
+        <div class="objectives">
+          <strong>Objectives:</strong>
+          <ul>
+            <li *ngFor="let obj of (formation.objectives ? formation.objectives.slice(0, 2) : [])">
+              {{ obj }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="tags">
+          <span class="tag" [ngClass]="formation.level.toLowerCase()">
+            {{ formation.level === 'Beginner' ? '🌟 Beginner' :
+               formation.level === 'Intermediate' ? '🚀 Intermediate' : '⚡ Advanced' }}
+          </span>
+          <span class="tag">{{ formation.duration }}</span>
+          <span class="tag">{{ formation.modules ? formation.modules.length : 0 }} modules</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-outline" (click)="openModal(formation)">
+          <span>📋 View curriculum</span>
+        </button>
+        <button class="btn-primary" (click)="applyToFormation(formation)" [disabled]="isProcessingPayment">
+          <i class="fab fa-stripe" *ngIf="!isProcessingPayment"></i>
+          <span *ngIf="!isProcessingPayment"> Enroll with Stripe</span>
+          <span *ngIf="isProcessingPayment"> Processing...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DÉTAIL FORMATION ==================== -->
+  <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header" [ngClass]="selectedFormation?.level?.toLowerCase()">
+        <div>
+          <h2>{{ selectedFormation?.title }}</h2>
+          <div class="modal-meta">
+            <span class="meta-item">⏱️ {{ selectedFormation?.duration }}</span>
+            <span class="meta-item">📚 {{ modules.length }} modules</span>
+            <span class="meta-item">💼 {{ selectedFormation?.project ? 'Project included' : 'Exercises included' }}</span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="formation-details">
+          <div class="detail-section">
+            <h3>📝 Description</h3>
+            <p>{{ selectedFormation?.description }}</p>
+          </div>
+          <div class="detail-section">
+            <h3>🎯 Learning objectives</h3>
+            <ul>
+              <li *ngFor="let obj of (selectedFormation?.objectives || [])">{{ obj }}</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <h3>📋 Prerequisites</h3>
+            <p>{{ selectedFormation?.prerequisites }}</p>
+          </div>
+        </div>
+
+        <h3 class="program-title">📖 Course curriculum</h3>
+
+        <div *ngIf="isLoadingModules" class="loader-container small">
+          <div class="loader"></div>
+        </div>
+
+        <!-- Erreur téléchargement -->
+        <div *ngIf="downloadError" class="download-error-banner">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ downloadError }}
+        </div>
+
+        <div *ngIf="!isLoadingModules && isEnrolled; else lockedContent" class="program-container">
+
+          <div *ngFor="let module of modules; let i = index" class="module-accordion">
+
+            <div class="module-header" (click)="toggleModule(module)">
+              <div class="module-info">
+                <span class="module-number">{{ i + 1 }}</span>
+                <span class="module-title">{{ module.title }}</span>
+              </div>
+              <div class="module-meta">
+                <span class="quiz-count-badge" *ngIf="hasQuizzes(module.id)">
+                  <i class="fas fa-question-circle"></i>
+                  {{ getModuleQuizzes(module.id).length }} quiz
+                </span>
+                <span class="chevron">
+                  {{ (selectedModule && selectedModule.id === module.id) ? '▼' : '▶' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="module-content" *ngIf="selectedModule?.id === module.id">
+
+              <!-- Leçons avec PDF -->
+              <div *ngFor="let lesson of lessons; let j = index" class="lesson-item">
+                <div class="lesson-number">{{ j + 1 }}</div>
+                <div class="lesson-details">
+                  <h4>{{ lesson.title }}</h4>
+                  <p *ngIf="lesson.content">{{ lesson.content }}</p>
+
+                  <!-- Carte PDF -->
+                  <div class="lesson-attachments" *ngIf="hasPdf(lesson)">
+                    <div class="pdf-download-card">
+
+                      <div class="pdf-icon">
+                        <i class="fas fa-file-pdf"></i>
+                      </div>
+
+                      <div class="pdf-info">
+                        <span class="pdf-title">Support de cours</span>
+                        <span class="pdf-name">{{ getFileName(lesson.pdfUrl) }}</span>
+                      </div>
+
+                      <!-- Actions PDF -->
+                      <div class="pdf-actions">
+                        <button class="btn-view" (click)="openPdf(lesson)" title="Voir le PDF">
+                          <i class="fas fa-eye"></i> Voir
+                        </button>
+                        <button class="btn-download" (click)="downloadPdf(lesson)" title="Télécharger le PDF">
+                          <i class="fas fa-download"></i> Télécharger
+                        </button>
+                      </div>
+
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Quiz section -->
+              <div *ngIf="hasQuizzes(module.id)" class="quiz-section">
+                <div class="quiz-section-title">
+                  <i class="fas fa-question-circle"></i>
+                  <span>Quiz disponibles</span>
+                </div>
+
+                <div *ngFor="let quiz of getModuleQuizzes(module.id)"
+                     class="quiz-item-lesson"
+                     (click)="openQuiz(quiz)">
+                  <div class="quiz-icon">
+                    <i class="fas fa-puzzle-piece"></i>
+                  </div>
+                  <div class="quiz-info">
+                    <div class="quiz-title">{{ quiz.title }}</div>
+                    <div class="quiz-meta">
+                      <span class="quiz-questions">
+                        <i class="fas fa-list-ol"></i>
+                        {{ quiz.questions?.length || 0 }} questions
+                      </span>
+                      <span class="quiz-score" *ngIf="quiz.passingScore">
+                        <i class="fas fa-star"></i>
+                        Score: {{ quiz.passingScore }}%
+                      </span>
+                    </div>
+                  </div>
+                  <div class="quiz-action">
+                    <span class="start-quiz">Commencer <i class="fas fa-arrow-right"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="lessons.length === 0 && !hasQuizzes(module.id)" class="no-lessons">
+                No content available for this module
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ✅ Nouveau bloc contenu VERROUILLÉ -->
+        <ng-template #lockedContent>
+          <div class="locked-container" *ngIf="!isLoadingModules">
+            <div class="lock-visual">
+              <i class="fas fa-lock pulse-icon"></i>
+            </div>
+            <h3>Ce cours est verrouillé</h3>
+            <p>Inscrivez-vous pour débloquer l'accès aux modules, leçons et quiz.</p>
+            
+            <div class="payment-card">
+              <div class="price-offer">
+                <span class="original-price">{{ selectedFormation?.price }} DT</span>
+                <span class="offer-badge">Accès à vie</span>
+              </div>
+              
+              <button class="btn-stripe" (click)="unlockCourse()" [disabled]="isProcessingPayment">
+                <i class="fab fa-stripe" *ngIf="!isProcessingPayment"></i>
+                <div class="loader-white" *ngIf="isProcessingPayment"></div>
+                <span>{{ isProcessingPayment ? 'Traitement...' : 'Débloquer maintenant avec Stripe' }}</span>
+              </button>
+              
+              <p class="secure-info"><i class="fas fa-shield-alt"></i> Paiement 100% sécurisé via Stripe</p>
+              <div *ngIf="paymentError" class="payment-error">{{ paymentError }}</div>
+            </div>
+          </div>
+        </ng-template>
+
+        <!-- REVIEWS SECTION -->
+        <app-reviews *ngIf="selectedFormation" [formationId]="selectedFormation!.id!" [userEmail]="userEmail"></app-reviews>
+
+        <div class="modal-footer" *ngIf="isEnrolled">
+          <div class="enrolled-badge">
+            <i class="fas fa-check-circle"></i>
+            <span>Vous êtes inscrit à ce cours</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SUGGESTION MODAL -->
+  <app-suggestion-modal
+    [isOpen]="showSuggestionModal"
+    (close)="closeSuggestionModal()">
+  </app-suggestion-modal>
+
+  <!-- QUIZ TAKING MODAL -->
+  <app-quiz-taking
+    *ngIf="showQuizModal && selectedQuiz"
+    [quiz]="selectedQuiz"
+    [userId]="1"
+    (close)="closeQuizModal()">
+  </app-quiz-taking>
+
+  <!-- ✨ NOTIFICATION MODAL (remplace alert natif) -->
+  <div class="notification-overlay" *ngIf="notification.visible" (click)="closeNotification()">
+    <div class="notification-card" [ngClass]="notification.type" (click)="$event.stopPropagation()">
+      <div class="notification-icon">
+        <span *ngIf="notification.type === 'success'">✅</span>
+        <span *ngIf="notification.type === 'error'">❌</span>
+        <span *ngIf="notification.type === 'warning'">⚠️</span>
+      </div>
+      <div class="notification-body">
+        <h4 class="notification-title">{{ notification.title }}</h4>
+        <p class="notification-message">{{ notification.message }}</p>
+      </div>
+      <button class="notification-close" (click)="closeNotification()">
+        <span>✕</span>
+      </button>
+      <div class="notification-progress-bar"></div>
+    </div>
+  </div>
+
+</div>

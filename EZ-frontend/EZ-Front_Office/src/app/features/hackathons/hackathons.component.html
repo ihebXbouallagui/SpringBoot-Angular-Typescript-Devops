@@ -1,0 +1,159 @@
+<div class="hackathons-container">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <i class="fas fa-rocket"></i>
+        Participez aux Hackathons
+      </h1>
+      <p class="hero-subtitle">
+        Relevez des défis techniques et collaborez avec d'autres développeurs
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">{{ hackathons?.length || 0 }}</span>
+          <span class="stat-label">Hackathons actifs</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getTeamCount() }}</span>
+          <span class="stat-label">Équipes participantes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="hackathons?.length === 0">
+    <i class="fas fa-rocket"></i>
+    <h2>Aucun hackathon disponible</h2>
+    <p>Revenez bientôt pour découvrir de nouveaux défis</p>
+  </div>
+
+  <!-- Hackathons Grid -->
+  <div class="hackathons-grid" *ngIf="hackathons?.length > 0">
+    <div class="hackathon-card" *ngFor="let hack of hackathons">
+
+      <!-- Status Badge -->
+      <div class="status-badge">
+        <i class="fas fa-fire"></i>
+        En cours
+      </div>
+
+      <!-- Hackathon Title -->
+      <h2 class="hackathon-title">{{ hack.name }}</h2>
+
+      <!-- Hackathon Description -->
+      <p class="hackathon-description">{{ hack.description }}</p>
+
+      <!-- Hackathon Details -->
+      <div class="hackathon-details">
+        <div class="detail-badge type" [class.type-team]="hack.type === 'EQUIPE'" [class.type-individual]="hack.type !== 'EQUIPE'">
+          <i [class.fa-users]="hack.type === 'EQUIPE'" [class.fa-user]="hack.type !== 'EQUIPE'" class="fas"></i>
+          <span>{{ hack.type === 'EQUIPE' ? 'Équipe' : 'Individuel' }}</span>
+        </div>
+        <div class="detail-badge dates">
+          <i class="fas fa-calendar-alt"></i>
+          <span>{{ hack.startDate | date:'dd/MM' }} - {{ hack.endDate | date:'dd/MM' }}</span>
+        </div>
+        <div class="detail-badge reward">
+          <i class="fas fa-trophy"></i>
+          <span>{{ hack.reward }}</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="hackathon-footer">
+        <button class="btn-participate" (click)="joinHackathon(hack)">
+          <i class="fas fa-rocket"></i>
+          Participer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal de choix d'équipe -->
+  <div class="team-modal-overlay" *ngIf="showTeamModal">
+    <div class="team-modal-backdrop" (click)="closeTeamModal()"></div>
+    <div class="team-modal-content">
+      <div class="modal-header">
+        <h2>🎯 Rejoindre le Hackathon</h2>
+        <button class="close-btn" (click)="closeTeamModal()">✖</button>
+      </div>
+
+      <!-- Affichage du code généré -->
+      <div class="code-generated-section" *ngIf="generatedTeamCode">
+        <div class="success-icon">✅</div>
+        <h3>Équipe créée avec succès !</h3>
+        <p>Votre code d'équipe :</p>
+        <div class="code-display-box">
+          <span class="code-value">{{ generatedTeamCode }}</span>
+          <button class="copy-btn-inline" (click)="copyCode()" title="Copier">📋</button>
+        </div>
+        <p class="code-hint">Partagez ce code avec vos coéquipiers pour qu'ils rejoignent votre équipe.</p>
+        <button class="btn-continue" (click)="continueToIDE()">Continuer vers l'IDE →</button>
+      </div>
+
+      <!-- Choix : Créer ou Rejoindre -->
+      <div class="team-choice-section" *ngIf="!generatedTeamCode && !showJoinForm && !showCreateForm">
+        <p class="modal-description">Choisissez comment participer à ce hackathon :</p>
+        
+        <div class="choice-buttons">
+          <button class="choice-btn create-btn" (click)="showCreateTeamForm()">
+            <div class="btn-icon">➕</div>
+            <div class="btn-text">
+              <strong>Créer une équipe</strong>
+              <span>Obtenez un code pour inviter vos coéquipiers</span>
+            </div>
+          </button>
+
+          <button class="choice-btn join-btn" (click)="showJoinTeamForm()">
+            <div class="btn-icon">🔑</div>
+            <div class="btn-text">
+              <strong>Rejoindre une équipe</strong>
+              <span>Entrez le code d'une équipe existante</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulaire de création d'équipe -->
+      <div class="create-form-section" *ngIf="showCreateForm && !generatedTeamCode">
+        <button class="back-btn" (click)="backToChoice()">← Retour</button>
+        <h3>Créer une équipe</h3>
+        <p>Donnez un nom à votre équipe :</p>
+        <input 
+          type="text" 
+          [(ngModel)]="teamNameInput" 
+          maxlength="50" 
+          placeholder="Nom de l'équipe"
+          class="team-name-input"
+          (keyup.enter)="createTeam()"
+        />
+        <div class="error-message" *ngIf="createError">{{ createError }}</div>
+        <div class="form-actions">
+          <button class="btn-submit" (click)="createTeam()">Créer l'équipe</button>
+        </div>
+      </div>
+
+      <!-- Formulaire de rejoindre une équipe -->
+      <div class="join-form-section" *ngIf="showJoinForm && !generatedTeamCode">
+        <button class="back-btn" (click)="backToChoice()">← Retour</button>
+        <h3>Rejoindre une équipe</h3>
+        <p>Entrez le code à 4 chiffres :</p>
+        <input 
+          type="text" 
+          [(ngModel)]="joinCodeInput" 
+          maxlength="4" 
+          placeholder="0000"
+          class="join-code-input"
+          (keyup.enter)="joinTeamByCode()"
+        />
+        <div class="error-message" *ngIf="joinError">{{ joinError }}</div>
+        <div class="form-actions">
+          <button class="btn-submit" (click)="joinTeamByCode()">Rejoindre</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

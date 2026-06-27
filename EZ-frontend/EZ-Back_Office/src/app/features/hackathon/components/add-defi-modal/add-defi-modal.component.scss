@@ -1,0 +1,60 @@
+/* Container principal */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 5px;
+}
+
+/* Dialog title */
+h2 {
+  font-weight: 600;
+  font-size: 22px;
+  margin-bottom: 15px;
+  color: #2d3748;
+}
+
+/* Mat form field full width */
+mat-form-field {
+  width: 100%;
+}
+
+/* Popup dialog style override */
+::ng-deep .mat-mdc-dialog-container {
+  border-radius: 18px !important;
+  padding: 25px !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Input modern style */
+::ng-deep .mat-mdc-text-field-wrapper {
+  border-radius: 12px !important;
+}
+
+/* Button style */
+button[mat-raised-button] {
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* Primary button gradient */
+button[color="primary"] {
+  background: linear-gradient(135deg, #4e73df, #6f42c1);
+  color: white;
+}
+
+/* Hover animation */
+button[color="primary"]:hover {
+  opacity: 0.9;
+}
+
+/* Dialog actions */
+mat-dialog-actions {
+  margin-top: 20px;
+}
+
+/* Select dropdown modern look */
+.mat-mdc-select-panel {
+  border-radius: 12px !important;
+}

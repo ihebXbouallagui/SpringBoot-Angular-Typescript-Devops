@@ -1,0 +1,152 @@
+<!-- src/app/features/courses/components/quiz-taking/quiz-taking.component.html -->
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    
+    <div class="modal-content">
+      <!-- Header avec bouton X -->
+      <div class="modal-header">
+        <div class="header-icon">
+          <i class="fas fa-question-circle"></i>
+        </div>
+        <div class="header-content">
+          <h2>{{ quiz.title }}</h2>
+          <div class="quiz-meta">
+            <span class="meta-badge">
+              <i class="fas fa-list-ol"></i> {{ questions.length }} question(s)
+            </span>
+            <span class="meta-badge" *ngIf="quiz.passingScore">
+              <i class="fas fa-star"></i> Score requis: {{ quiz.passingScore }}%
+            </span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeModal()" title="Fermer">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Timer avec warning -->
+      <div class="timer" *ngIf="timeRemaining !== undefined && !showResults && !timeExpired">
+        <i class="fas fa-clock"></i>
+        <span>Temps restant: 
+          <strong [class.warning]="timeRemaining < 10">{{ formatTime(timeRemaining) }}</strong>
+        </span>
+      </div>
+
+      <!-- ============ BANNIÈRE DE TEMPS ÉCOULÉ ============ -->
+      <div class="time-expired-banner" *ngIf="timeExpired && !showResults && !isLoading">
+        <div class="expired-icon">
+          <i class="fas fa-hourglass-end"></i>
+        </div>
+        <div class="expired-message">
+          <h3>Temps écoulé !</h3>
+          <p>Votre quiz est en cours de soumission...</p>
+        </div>
+        <div class="expired-spinner">
+          <div class="spinner-small"></div>
+        </div>
+      </div>
+      <!-- ================================================= -->
+
+      <!-- Loader -->
+      <div *ngIf="isLoading" class="loader-container">
+        <div class="spinner"></div>
+        <p>Chargement du quiz...</p>
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="error" class="error-message">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+      </div>
+
+      <!-- Quiz Results -->
+      <app-quiz-results 
+        *ngIf="showResults && quizResult"
+        [result]="quizResult"
+        [quiz]="quiz"
+        (close)="closeModal()">
+      </app-quiz-results>
+
+      <!-- Quiz Taking -->
+      <div *ngIf="!isLoading && !error && !showResults && questions.length > 0 && !timeExpired" class="quiz-taking">
+        
+        <!-- Progress bar -->
+        <div class="progress-section">
+          <div class="progress-info">
+            <span class="progress-text">Progression</span>
+            <span class="progress-percentage">{{ getProgressPercentage() | number:'1.0-0' }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+          </div>
+        </div>
+        
+        <!-- Question header -->
+        <div class="question-header">
+          <span class="question-number">Question {{ currentQuestionIndex + 1 }}/{{ questions.length }}</span>
+          <span class="question-points" *ngIf="currentQuestion.points">
+            <i class="fas fa-coins"></i> {{ currentQuestion.points }} point(s)
+          </span>
+        </div>
+
+        <!-- Question text -->
+        <div class="question-card">
+          <h3>{{ currentQuestion.text }}</h3>
+        </div>
+        
+        <!-- Choix avec cercles stylisés -->
+        <div class="choices-container">
+          <div class="choices-grid">
+            <div *ngFor="let choice of currentQuestion.choices; let idx = index" 
+                 class="choice-item"
+                 [class.selected]="answers[currentQuestion.id] === choice.id"
+                 (click)="selectAnswer(currentQuestion.id, choice.id)">
+              <div class="choice-radio">
+                <div class="radio-outer">
+                  <div class="radio-inner" *ngIf="answers[currentQuestion.id] === choice.id"></div>
+                </div>
+              </div>
+              <div class="choice-content">
+                <span class="choice-text">{{ choice.text }}</span>
+                <span class="choice-letter">{{ getChoiceLetter(idx) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="navigation-section">
+          <div class="nav-info">
+            <span class="answered-count">
+              <i class="fas fa-check-circle" [class.completed]="hasAnsweredCurrent()"></i>
+              {{ getAnsweredCount() }}/{{ questions.length }} répondue(s)
+            </span>
+          </div>
+          <div class="nav-buttons">
+            <button class="btn-nav prev" 
+                    (click)="previousQuestion()" 
+                    [disabled]="currentQuestionIndex === 0">
+              <i class="fas fa-arrow-left"></i>
+              <span>Précédent</span>
+            </button>
+            
+            <button *ngIf="!isLastQuestion()" 
+                    class="btn-nav next" 
+                    (click)="nextQuestion()" 
+                    [disabled]="!hasAnsweredCurrent()">
+              <span>Suivant</span>
+              <i class="fas fa-arrow-right"></i>
+            </button>
+            
+            <button *ngIf="isLastQuestion()" 
+                    class="btn-submit" 
+                    (click)="submitQuiz()"
+                    [disabled]="!hasAnsweredCurrent()">
+              <i class="fas fa-paper-plane"></i>
+              <span>Soumettre</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
